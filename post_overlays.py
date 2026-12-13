@@ -15,6 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 import json
 import math
 import os
+import re
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -23,7 +24,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-from anim_timeline import FPS, SHOTS, TOTAL_FRAMES, get_shot_for_frame
+from anim_timeline import FPS, SHOT_BY_ID, SHOTS, TOTAL_FRAMES, get_shot_for_frame
 
 TIMINGS_PATH = os.path.join(BASE_DIR, "audio", "vo_timings.json")
 
@@ -45,25 +46,86 @@ def _find_font(size):
     return ImageFont.load_default()
 
 
+def _tokenize_vo_with_punct(vo_text):
+    """Pecah teks VO asli dengan mempertahankan tanda baca akhir kata & pemisah em-dash."""
+    spaced = re.sub(r"—+", "— ", vo_text.strip())
+    return [t for t in spaced.split() if t]
+
+
+def _align_shot_words_with_punct(vo_text, wlist):
+    """Cocokkan kata JSON (`vo_timings.json`) ke token bertanda baca dari `SHOT_BY_ID[sid]['vo_text']`."""
+    raw_toks = _tokenize_vo_with_punct(vo_text)
+    ti = 0
+    aligned = []
+    for w in wlist:
+        sub_count = max(1, len(w["word"].split()))
+        if ti + sub_count <= len(raw_toks):
+            chunk_toks = raw_toks[ti : ti + sub_count]
+            ti += sub_count
+            raw_s = " ".join(chunk_toks)
+        else:
+            raw_s = w["word"]
+        end_hard = bool(re.search(r"[.!?;—…][\"'”’]*$", raw_s))
+        end_soft = (not end_hard) and bool(re.search(r",[\"'”’]*$", raw_s))
+        disp = raw_s.replace("—", "").strip()
+        w_copy = dict(w)
+        w_copy["disp"] = disp if disp else w["word"]
+        w_copy["end_hard"] = end_hard
+        w_copy["end_soft"] = end_soft
+        aligned.append(w_copy)
+    return aligned
+
+
+def _split_balanced_clauses(clause_words):
+    """Bagi klausa panjang (>4 kata / >31 huruf) secara seimbang tanpa menyisakan kata yatim tunggal."""
+    n = len(clause_words)
+    if n <= 4 and sum(len(x["disp"]) + 1 for x in clause_words) <= 31:
+        return [clause_words]
+    # Coba pecah pada koma lunak (soft comma) bila berada di posisi tengah yang sehat
+    for idx in range(1, n - 1):
+        if clause_words[idx]["end_soft"]:
+            left, right = clause_words[: idx + 1], clause_words[idx + 1 :]
+            if len(left) >= 2 and len(right) >= 2:
+                return _split_balanced_clauses(left) + _split_balanced_clauses(right)
+    # Bagi merata agar tiap chunk 2-4 kata (maks 28-30 karakter)
+    mid = (n + 1) // 2
+    if n >= 5 and mid > 4:
+        mid = max(2, n // 2)
+    return _split_balanced_clauses(clause_words[:mid]) + _split_balanced_clauses(clause_words[mid:])
+
+
 def _build_subtitle_chunks(words):
-    """Kelompokkan kata VO per shot menjadi chunk 3-4 kata agar terbaca tegas di 9:16."""
+    """Kelompokkan kata VO per shot mengikuti kalimat & tanda baca agar frasa tidak terpotong janggal."""
     by_shot = {}
     for w in words:
         by_shot.setdefault(w["shot_id"], []).append(w)
 
     chunks_by_shot = {}
     for sid, wlist in by_shot.items():
+        vo_text = SHOT_BY_ID.get(sid, {}).get("vo_text", "")
+        aligned = _align_shot_words_with_punct(vo_text, wlist) if vo_text else [dict(w, disp=w["word"], end_hard=False, end_soft=False) for w in wlist]
+
+        # Pecah terlebih dahulu pada batas kalimat / em-dash (`. ! ? — ;`)
+        sentences = []
+        cur = []
+        for w in aligned:
+            cur.append(w)
+            if w["end_hard"]:
+                sentences.append(cur)
+                cur = []
+        if cur:
+            sentences.append(cur)
+
         chunks = []
-        step = 3 if len(wlist) <= 9 else 4
-        for i in range(0, len(wlist), step):
-            sub = wlist[i : i + step]
-            chunks.append({
-                "start_s": sub[0]["start_s"] - 0.04,
-                "end_s": sub[-1]["end_s"] + 0.16,
-                "words": sub,
-            })
+        for sent in sentences:
+            # Jika terdapat koma awal (mis. "So wild, it forced"), biarkan koma di 2 kata menggabung bila total <= 4 kata
+            for sub in _split_balanced_clauses(sent):
+                chunks.append({
+                    "start_s": sub[0]["start_s"] - 0.04,
+                    "end_s": sub[-1]["end_s"] + 0.16,
+                    "words": sub,
+                })
         if chunks:
-            # Stretch last chunk nicely until shot pause margin
             chunks_by_shot[sid] = chunks
     return chunks_by_shot
 
@@ -114,7 +176,8 @@ def _apply_shot_overlays(img, gf, sh, W, H):
         out = np.stack([bw, bw, bw, np.full_like(bw, 255)], axis=-1)
         img = Image.fromarray(out, mode="RGBA")
 
-    draw = ImageDraw.Draw(img, "RGBA")
+    ov_img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(ov_img, "RGBA")
 
     if ov == "thermometer_90f":
         # Upper-right vintage mercury thermometer climbing to 90°F!
@@ -141,17 +204,17 @@ def _apply_shot_overlays(img, gf, sh, W, H):
         _draw_text_stroked(draw, (bx, by), "9th!", f_st, fill=(255, 224, 128, 255), stroke_w=max(3, int(7 * s)))
 
     elif ov == "cramp_zzz":
-        f_z = _find_font(max(18, int(46 * s)))
-        if 0.30 <= u < 0.62:
-            cx, cy = int(W * 0.50), int(H * 0.44)
-            r0 = int(62 * s)
+        f_z = _find_font(max(18, int(48 * s)))
+        if 0.40 <= u < 0.68:
+            cx, cy = int(W * 0.50), int(H * 0.22)
+            r0 = int(48 * s)
             draw.arc([cx - r0, cy - r0, cx + r0, cy + r0], start=20, end=310, fill=(134, 212, 74, 235), width=max(3, int(8 * s)))
-            _draw_text_stroked(draw, (cx, cy - int(95 * s)), "CRAMP!", f_z, fill=(170, 235, 92, 255), stroke_w=max(2, int(6 * s)))
-        elif u >= 0.62:
-            dt = (u - 0.62) / 0.38
-            for zi, (ox, oy, sz) in enumerate([(0.60, 0.36, 36), (0.67, 0.28, 48), (0.74, 0.20, 60)]):
+            _draw_text_stroked(draw, (cx, cy - int(74 * s)), "CRAMP!", f_z, fill=(170, 235, 92, 255), stroke_w=max(2, int(6 * s)))
+        elif u >= 0.68:
+            dt = (u - 0.68) / 0.32
+            for zi, (ox, oy, sz) in enumerate([(0.58, 0.34, 38), (0.66, 0.27, 48), (0.74, 0.20, 60)]):
                 zf = _find_font(max(14, int(sz * s)))
-                _draw_text_stroked(draw, (int(W * ox), int(H * (oy - 0.05 * dt))), "Zzz", zf, fill=(242, 246, 255, 235), stroke_w=max(2, int(5 * s)))
+                _draw_text_stroked(draw, (int(W * ox), int(H * (oy - 0.05 * dt))), "Zzz", zf, fill=(242, 246, 255, 240), stroke_w=max(2, int(5 * s)))
 
     elif ov == "stamp_4th" and u > 0.38:
         k = min(1.0, (u - 0.38) / 0.16)
@@ -163,16 +226,17 @@ def _apply_shot_overlays(img, gf, sh, W, H):
         _draw_text_stroked(draw, (bx, by), "4th PLACE!", _find_font(max(22, int(62 * s * sc))), fill=(255, 248, 224, 255), stroke_w=max(3, int(7 * s)))
 
     elif ov == "camera_flash_poof":
-        # Flash-powder camera flash peak around u = 0.78..0.88 without washing out the foreground subjects
+        # Translucent flash-powder camera flash (~36% peak opacity via alpha_composite — NEVER whiteout!)
         dist = abs(u - 0.80)
         if dist < 0.11:
-            fa = int(82 * (1.0 - dist / 0.11))
-            draw.rectangle([0, 0, W, H], fill=(255, 250, 235, fa))
-            r_b = int(W * 0.28 * (1.0 - dist / 0.11))
-            cx_b, cy_b = int(W * 0.24), int(H * 0.24)
-            draw.ellipse([cx_b - r_b, cy_b - r_b, cx_b + r_b, cy_b + r_b], fill=(255, 248, 200, min(195, fa * 2 + 40)))
+            t_f = 1.0 - dist / 0.11
+            fa = int(92 * t_f)
+            draw.rectangle([0, 0, W, H], fill=(255, 250, 232, fa))
+            r_b = int(W * 0.26 * t_f)
+            cx_b, cy_b = int(W * 0.24), int(H * 0.22)
+            draw.ellipse([cx_b - r_b, cy_b - r_b, cx_b + r_b, cy_b + r_b], fill=(255, 246, 185, min(185, fa * 2 + 30)))
             if dist < 0.09:
-                _draw_text_stroked(draw, (int(W * 0.28), int(H * 0.24)), "POOF!", _find_font(max(22, int(68 * s))), fill=(255, 226, 98, 255), stroke_w=max(3, int(8 * s)))
+                _draw_text_stroked(draw, (int(W * 0.26), int(H * 0.22)), "POOF!", _find_font(max(22, int(68 * s))), fill=(255, 226, 98, 255), stroke_w=max(3, int(8 * s)))
 
     elif ov == "just_a_joke_dq":
         if 0.28 <= u < 0.64:
@@ -187,14 +251,20 @@ def _apply_shot_overlays(img, gf, sh, W, H):
             _draw_text_stroked(draw, (bx, by), "DISQUALIFIED", _find_font(max(22, int(74 * s))), fill=(255, 242, 234, 255), stroke_w=max(3, int(7 * s)))
 
     elif ov == "counter_32_14":
-        cnt = int(round(32 - 18 * min(1.0, max(0.0, (u - 0.15) / 0.55))))
         bx, by = int(W * 0.50), int(H * 0.14)
-        bw, bh = int(270 * s), int(64 * s)
-        draw.rounded_rectangle([bx - bw, by - bh, bx + bw, by + bh], radius=max(8, int(14 * s)), fill=(30, 32, 38, 225), outline=(228, 184, 72, 255), width=max(2, int(5 * s)))
-        _draw_text_stroked(draw, (bx, by), f"{cnt} / 32 FINISHED", _find_font(max(18, int(44 * s))), fill=(255, 222, 112, 255), stroke_w=max(2, int(5 * s)))
+        bw, bh = int(330 * s), int(64 * s)
+        draw.rounded_rectangle([bx - bw, by - bh, bx + bw, by + bh], radius=max(8, int(14 * s)), fill=(30, 32, 38, 215), outline=(228, 184, 72, 255), width=max(2, int(5 * s)))
+        if u < 0.20:
+            lbl = "32 STARTED"
+        elif u < 0.65:
+            cnt = int(round(32 - 18 * ((u - 0.20) / 0.45)))
+            lbl = f"32 STARTED → {cnt} LEFT"
+        else:
+            lbl = "ONLY 14 / 32 FINISHED"
+        _draw_text_stroked(draw, (bx, by), lbl, _find_font(max(16, int(40 * s))), fill=(255, 222, 112, 255), stroke_w=max(2, int(5 * s)))
 
     elif ov == "ribbon_slowest_gold" and u > 0.22:
-        bx, by = int(W * 0.50), int(H * 0.16)
+        bx, by = int(W * 0.50), int(H * 0.14)
         bw, bh = int(380 * s), int(58 * s)
         draw.rounded_rectangle([bx - bw, by - bh, bx + bw, by + bh], radius=max(6, int(12 * s)), fill=(184, 38, 42, 238), outline=(245, 206, 98, 255), width=max(2, int(6 * s)))
         _draw_text_stroked(draw, (bx, by), "SLOWEST GOLD IN HISTORY", _find_font(max(18, int(42 * s))), fill=(255, 244, 210, 255), stroke_w=max(2, int(5 * s)))
@@ -205,7 +275,7 @@ def _apply_shot_overlays(img, gf, sh, W, H):
         draw.rounded_rectangle([bx - bw, by - bh, bx + bw, by + bh], radius=max(8, int(14 * s)), fill=(244, 236, 216, 236), outline=(176, 36, 36, 255), width=max(3, int(8 * s)))
         _draw_text_stroked(draw, (bx, by), "WATER STATIONS • NO DOPING • 26.2 MI", _find_font(max(14, int(33 * s))), fill=(176, 36, 36, 255), stroke_fill=(255, 255, 255, 0), stroke_w=0)
 
-    return img
+    return Image.alpha_composite(img, ov_img)
 
 
 def _draw_dynamic_subtitles(img, gf, sh, chunks_by_shot):
@@ -223,24 +293,32 @@ def _draw_dynamic_subtitles(img, gf, sh, chunks_by_shot):
 
     W, H = img.size
     s = W / 1080.0
-    draw = ImageDraw.Draw(img, "RGBA")
-    font = _find_font(max(18, int(56 * s)))
-    y_pos = int(H * 0.79)
-    stroke_w = max(2, int(7 * s))
+    ov_img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(ov_img, "RGBA")
+    y_pos = int(H * 0.80)
 
     words = active_chunk["words"]
-    disp_words = [w["word"].upper() for w in words]
-    # Compute pixel widths to center words horizontally and color the currently spoken word Olympic gold!
-    widths = [draw.textlength(dw + " ", font=font) for dw in disp_words]
-    total_w = sum(widths) - draw.textlength(" ", font=font)
+    disp_words = [w.get("disp", w["word"]).upper() for w in words]
+
+    # Auto-fit font size so punctuation-preserving phrases always sit cleanly inside 88% width
+    font_px = max(18, int(54 * s))
+    while font_px > max(14, int(36 * s)):
+        font = _find_font(font_px)
+        widths = [draw.textlength(dw + " ", font=font) for dw in disp_words]
+        total_w = sum(widths) - draw.textlength(" ", font=font)
+        if total_w <= W * 0.88:
+            break
+        font_px -= max(1, int(3 * s))
+
+    stroke_w = max(2, int(7 * s))
     cx = (W - total_w) * 0.5
 
-    # Soft dark backdrop pill for legibility across bright sand/snow/crowd
+    # Soft translucent dark backdrop pill (composited cleanly via alpha_composite!)
     pad_x, pad_y = int(28 * s), int(20 * s)
     draw.rounded_rectangle(
         [cx - pad_x, y_pos - int(36 * s) - pad_y // 2, cx + total_w + pad_x, y_pos + int(36 * s) + pad_y // 2],
         radius=max(8, int(22 * s)),
-        fill=(14, 15, 20, 145),
+        fill=(14, 15, 20, 165),
     )
 
     cur_x = cx
@@ -251,7 +329,7 @@ def _draw_dynamic_subtitles(img, gf, sh, chunks_by_shot):
         _draw_text_stroked(draw, (cur_x, y_pos), txt, font, fill=col, stroke_fill=(14, 14, 18, 255), stroke_w=stroke_w, anchor="lm")
         cur_x += widths[idx]
 
-    return img
+    return Image.alpha_composite(img, ov_img)
 
 
 def process_frame(src_path, dst_path, gf, chunks_by_shot, enable_subtitles=True):

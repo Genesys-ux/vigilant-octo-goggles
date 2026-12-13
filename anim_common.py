@@ -23,6 +23,7 @@ from env_common import (
     make_card_mat,
     make_emissive_mat,
     make_glass_mat,
+    make_ink_outline_mat,
     make_painted_coach_mat,
     make_pbr_colorful_mat,
     move_to_col,
@@ -214,7 +215,7 @@ def animate_character_travel(
     stride_amp=1.0,
     talk_text=None,
     height_offset=0.0,
-    on_twos=True,
+    on_twos=False,
     cam_loc_fn=None,
 ):
     """
@@ -343,19 +344,19 @@ def animate_character_travel(
             armR = ((-0.18 * math.sin(wL), +0.04, 0.0), (-0.08, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
 
         elif mode == "midair_shuffle":
-            # SH23: Hicks diangkat 12-16cm di udara, kedua kaki mengayuh cepat tanpa menyentuh tanah!
-            wL = t * 12.0
+            # SH23: Hicks diangkat 22cm di udara, kedua kaki mengayuh cepat tanpa menyentuh tanah!
+            wL = t * 14.0
             wR = wL + math.pi
-            legL = (-0.52 * math.sin(wL), 0.0, -0.03), (0.45 + 0.45 * max(0.0, math.cos(wL)), 0.0, 0.0), (0.15, 0.0, 0.0)
-            legR = (-0.52 * math.sin(wR), 0.0, +0.03), (0.45 + 0.45 * max(0.0, math.cos(wR)), 0.0, 0.0), (0.15, 0.0, 0.0)
-            z_extra = 0.14  # Clear daylight gap under both shoes!
+            legL = (-0.56 * math.sin(wL), 0.0, -0.03), (0.50 + 0.50 * max(0.0, math.cos(wL)), 0.0, 0.0), (0.18, 0.0, 0.0)
+            legR = (-0.56 * math.sin(wR), 0.0, +0.03), (0.50 + 0.50 * max(0.0, math.cos(wR)), 0.0, 0.0), (0.18, 0.0, 0.0)
+            z_extra = 0.22  # Unmistakable daylight gap & detached ground shadow under both shoes!
             t_rot = Vector((0.18, 0.0, 0.06 * math.sin(t * 6.0)))
             h_rot = Vector((0.06, 0.08 * math.sin(t * 4.5), 0.0))
             armL = ((-0.35, -0.32, -0.25), (-0.25, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
             armR = ((-0.35, +0.32, +0.25), (-0.25, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
 
         elif mode == "collapse":
-            # SH08: William Garcia terhuyung (0..0.40) -> jatuh perlahan memegang dada (0.40..0.72) -> ambruk
+            # SH08: William Garcia terhuyung (0..0.40) -> jatuh bertumpu lutut (0.40..0.68) -> terguling miring terbuka ke kamera
             if u < 0.40:
                 lu = u / 0.40
                 w = t * 4.2
@@ -364,62 +365,70 @@ def animate_character_travel(
                 z_extra = -min(fk_foot_z(legL[0][0], legL[1][0]), fk_foot_z(legR[0][0], legR[1][0]))
                 t_rot = Vector((0.15 + 0.14 * lu, 0.06 * math.sin(w * 2), 0.0))
                 h_rot = Vector((0.08 * math.sin(t * 8.0), 0.06 * math.cos(t * 5.0), 0.0))
-            elif u < 0.72:
-                k = ease_in_out_cubic((u - 0.40) / 0.32)
-                legL = (lerp(-0.15, -1.35, k), 0, -0.04), (lerp(0.28, 1.55, k), 0, 0), (0.2, 0, 0)
-                legR = (lerp(0.15, -1.25, k), 0, +0.04), (lerp(0.28, 1.45, k), 0, 0), (0.2, 0, 0)
-                z_extra = lerp(0.0, -0.38, k)
-                r_pitch = lerp(0.0, 0.78, k)
-                r_roll = lerp(0.0, 0.32, k)
-                t_rot = Vector((lerp(0.28, 0.42, k), 0.0, 0.0))
-                h_rot = Vector((0.12, 0.0, 0.0))
+            elif u < 0.68:
+                k = ease_in_out_cubic((u - 0.40) / 0.28)
+                legL = (lerp(-0.15, -0.95, k), 0, -0.05), (lerp(0.28, 1.15, k), 0, 0), (0.15, 0, 0)
+                legR = (lerp(0.15, -0.75, k), 0, +0.05), (lerp(0.28, 0.95, k), 0, 0), (0.15, 0, 0)
+                z_extra = lerp(0.0, -0.26, k)
+                r_pitch = lerp(0.0, 0.14, k)
+                r_roll = lerp(0.0, 0.65, k)
+                t_rot = Vector((lerp(0.26, 0.18, k), 0.0, 0.0))
+                h_rot = Vector((0.08, 0.06, 0.0))
             else:
-                legL = (-1.35, 0, -0.04), (1.55, 0, 0), (0.2, 0, 0)
-                legR = (-1.25, 0, +0.04), (1.45, 0, 0), (0.2, 0, 0)
-                z_extra = -0.38
-                r_pitch = 0.78 + 0.015 * math.sin(t * 3.0)
-                r_roll = 0.32
-                t_rot = Vector((0.42, 0, 0))
-                h_rot = Vector((0.14, 0, 0))
-            armR = ((-0.30, 0.10, -0.25), (-0.55, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+                k = ease_out_expo((u - 0.68) / 0.22)
+                legL = (-0.85, 0, -0.05), (1.05, 0, 0), (0.15, 0, 0)
+                legR = (-0.65, 0, +0.05), (0.85, 0, 0), (0.15, 0, 0)
+                z_extra = lerp(-0.26, 0.14, k)
+                r_pitch = 0.18 + 0.015 * math.sin(t * 3.0)
+                r_roll = lerp(0.65, 1.15, k)
+                t_rot = Vector((0.18, 0, 0))
+                h_rot = Vector((0.06, -0.10, 0.0))
+            armL = ((-0.32, -0.14, 0.18), (-0.62, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+            armR = ((-0.38, +0.16, -0.22), (-0.72, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
 
         elif mode == "cramps_then_nap":
-            # SH14: Carvajal makan apel (0..0.34) -> kram perut membungkuk (0.34..0.60) -> rebahan tidur (0.60..1.0)
-            if u < 0.34:
-                chew = 0.14 * abs(math.sin(t * 14.0))
-                h_rot = Vector((0.08 - chew, 0.04 * math.sin(t * 5.0), 0.0))
-                armR = ((-0.55, 0.0, 0.0), (-0.75 + 0.25 * math.sin(t * 10.0), 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+            # SH14: Carvajal angkat apel ke mulut & mengunyah jelas (0..0.40) -> kram perut (0.40..0.66) -> tidur miring natural (0.66..1.0)
+            if u < 0.40:
+                bite = abs(math.sin(t * 7.2))
+                t_rot = Vector((0.08 * bite, 0.03 * math.sin(t * 4.0), 0.0))
+                h_rot = Vector((0.14 * bite, 0.04 * math.sin(t * 4.5), 0.0))
+                armR = ((-1.48 - 0.20 * bite, +0.12, -0.24), (+1.28 + 0.22 * bite, 0.0, -0.22), (0, 0, 0), Vector((0, 0, 0)))
+                armL = ((-0.15, -0.12, 0.0), (-0.25, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
                 legL = (0.0, 0, -0.03), (0.05, 0, 0), (0, 0, 0)
                 legR = (0.0, 0, +0.03), (0.05, 0, 0), (0, 0, 0)
-            elif u < 0.60:
-                k = ease_in_out_cubic((u - 0.34) / 0.26)
-                t_rot = Vector((0.55 * math.sin(k * math.pi * 0.7), 0.0, 0.12 * math.sin(t * 12.0)))
-                h_rot = Vector((0.25 * k, 0, 0))
-                legL = (-0.55 * k, 0, -0.04), (0.85 * k, 0, 0), (0, 0, 0)
-                legR = (-0.45 * k, 0, +0.04), (0.75 * k, 0, 0), (0, 0, 0)
-                z_extra = -0.18 * k
-                armL = ((-0.35, -0.15, -0.25), (-0.60, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
-                armR = ((-0.35, +0.15, +0.25), (-0.60, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+            elif u < 0.66:
+                k = ease_in_out_cubic((u - 0.40) / 0.26)
+                t_rot = Vector((0.52 * math.sin(k * math.pi * 0.72), 0.0, 0.14 * math.sin(t * 14.0)))
+                h_rot = Vector((0.24 * k, 0.06 * math.sin(t * 12.0), 0.0))
+                legL = (-0.52 * k, 0, -0.04), (0.82 * k, 0, 0), (0, 0, 0)
+                legR = (-0.42 * k, 0, +0.04), (0.72 * k, 0, 0), (0, 0, 0)
+                z_extra = -0.16 * k
+                armL = ((-0.42, -0.14, -0.26), (-0.75, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+                armR = ((-0.42, +0.14, +0.26), (-0.75, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
             else:
-                k = ease_out_expo((u - 0.60) / 0.18)
-                breath = 0.035 * math.sin(t * 3.2)
-                r_pitch = lerp(-0.55, -1.28, k)
-                z_extra = lerp(-0.12, 0.18, k)
-                legL = (-1.15, 0, -0.08), (1.35, 0, 0), (0.15, 0, 0)
-                legR = (-0.95, 0, +0.08), (1.10, 0, 0), (0.15, 0, 0)
-                t_rot = Vector((-0.10 + breath, 0.0, 0.0))
-                h_rot = Vector((0.18, 0.14, 0.0))
-                armL = ((-0.25, -0.10, 0), (-0.60, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
-                armR = ((-0.25, +0.10, 0), (-0.60, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+                k = ease_out_expo((u - 0.66) / 0.18)
+                breath = 0.04 * math.sin(t * 3.0)
+                r_pitch = lerp(0.0, 0.05, k)
+                r_roll = lerp(0.0, +1.24, k)
+                z_extra = lerp(-0.14, 0.22, k)
+                legL = (-0.72, 0, -0.06), (1.02, 0, 0), (0.12, 0, 0)
+                legR = (-0.48, 0, +0.06), (0.82, 0, 0), (0.12, 0, 0)
+                t_rot = Vector((0.08 + breath, 0.0, 0.0))
+                h_rot = Vector((0.10, -0.14, 0.0))
+                armL = ((-0.65, -0.20, -0.15), (-1.10, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+                armR = ((-0.55, +0.20, +0.15), (-0.95, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
 
         elif mode == "nap":
-            breath = 0.035 * math.sin(t * 3.2)
-            r_pitch = -1.28
-            z_extra = 0.18
-            legL = (-1.15, 0, -0.08), (1.35, 0, 0), (0.15, 0, 0)
-            legR = (-0.95, 0, +0.08), (1.10, 0, 0), (0.15, 0, 0)
-            t_rot = Vector((-0.10 + breath, 0, 0))
-            h_rot = Vector((0.18, 0.14, 0))
+            breath = 0.04 * math.sin(t * 3.0)
+            r_pitch = 0.05
+            r_roll = 1.28
+            z_extra = 0.22
+            legL = (-0.72, 0, -0.06), (1.02, 0, 0), (0.12, 0, 0)
+            legR = (-0.48, 0, +0.06), (0.82, 0, 0), (0.12, 0, 0)
+            t_rot = Vector((0.08 + breath, 0, 0))
+            h_rot = Vector((0.12, -0.14, 0))
+            armL = ((-0.65, -0.20, -0.15), (-1.10, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+            armR = ((-0.55, +0.20, +0.15), (-0.95, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
 
         elif mode == "seated_wave":
             # SH02_L / SH17: Lorz duduk santai di kursi belakang mobil & melambai anggun
@@ -452,12 +461,12 @@ def animate_character_travel(
                 legR = (0.35 * k, 0, +0.08), (0.45 * k, 0, 0), (0, 0, 0)
 
         elif mode == "hitchhike_broke":
-            # SH11: Carvajal mengacungkan jempol & menggoyang saku kosong
-            w = t * 5.0
-            t_rot = Vector((0.06, 0.04 * math.sin(w), 0.08 * math.sin(t * 3.0)))
-            h_rot = Vector((-0.04, 0.05 * math.sin(t * 2.8), 0.0))
-            armL = ((-0.22, -0.10 * abs(math.sin(t * 7.0)), 0), (-0.30, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
-            armR = ((-0.50, 0.12 + 0.18 * math.sin(t * 8.0), 0.15), (-0.42, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+            # SH11 / SH16: Lengan kanan terentang dgn siku menekuk ke atas memompa jempol + tangan kiri menggoyang saku kosong
+            w = t * 5.5
+            t_rot = Vector((0.06, 0.06 * math.sin(w), 0.10 * math.sin(t * 3.2)))
+            h_rot = Vector((-0.05, 0.07 * math.sin(t * 2.8), 0.0))
+            armL = ((-0.18, +0.38 + 0.14 * abs(math.sin(t * 7.5)), 0.0), (-0.42, 0, 0), (0, 0, 0), Vector((0, 0, 0)))
+            armR = ((-0.45, -1.15, 0.05), (+0.65 + 0.28 * math.sin(t * 7.5), 0.0, 0.0), (0, 0, 0), Vector((0, 0, 0)))
 
         elif mode == "pistol_fire":
             # SH04: Angkat pistol -> tembak BANG! dengan sentakan rekoil di u=0.18..0.45
@@ -572,7 +581,7 @@ def animate_baked_runners(
         col_target.objects.link(ob)
         objs.append((ob, sp))
 
-    step = 2
+    step = 1
     frames = list(range(frame_start, frame_end, step))
     if (frame_end - 1) not in frames:
         frames.append(frame_end - 1)
@@ -617,17 +626,13 @@ def animate_baked_runners(
             ob.rotation_euler = (tilt_x, tilt_y, rz)
             ob.keyframe_insert("location", frame=f)
             ob.keyframe_insert("rotation_euler", frame=f)
-        if ob.animation_data and ob.animation_data.action:
-            for fc in ob.animation_data.action.fcurves:
-                for kp in fc.keyframe_points:
-                    kp.interpolation = "CONSTANT"
     return [ob for ob, _ in objs]
 
 
 # ====================================================================
 # 5. LIVING BUSY ENVIRONMENT 24 FPS ANIMATOR
 # ====================================================================
-def animate_env_living_motion(info, frame_start, frame_end, zone, ferris_deg_per_s=9.0, animate_crowd=True):
+def animate_env_living_motion(info, frame_start, frame_end, zone, ferris_deg_per_s=9.0, animate_crowd=True, animate_dust=True, animate_steam=False):
     """Animasikan Bianglala, bendera berkibar, kerumunan tribun, roda mobil/uap/debu, dan anjing liar."""
     dyn = info.get("dynamic_pivots", {})
     dur = max(1, frame_end - frame_start - 1)
@@ -646,19 +651,19 @@ def animate_env_living_motion(info, frame_start, frame_end, zone, ferris_deg_per
     flags = dyn.get("flags", [])
     for idx, fl in enumerate(flags):
         base_z = fl.rotation_euler.z
-        for f in range(frame_start, frame_end, 3):
+        for f in range(frame_start, frame_end, 2):
             t = (f - frame_start) / fps
             fl.rotation_euler.z = base_z + 0.16 * math.sin(t * 7.5 + idx * 1.1)
             fl.keyframe_insert("rotation_euler", frame=f)
 
-    # Cheerful bobbing spectators on-threes (subtle so hero 12fps pops cleanly)
+    # Cheerful bobbing spectators
     crowd = dyn.get("crowd", [])
     if animate_crowd and crowd:
         for ci, sp in enumerate(crowd):
             bz = sp.location.z
             bs = sp.scale.z
             ph = (ci * 0.73) % (2.0 * math.pi)
-            for f in range(frame_start, frame_end, 4):
+            for f in range(frame_start, frame_end, 2):
                 t = (f - frame_start) / fps
                 b = max(0.0, math.sin(t * 6.0 + ph))
                 sp.location.z = bz + 0.045 * b
@@ -666,18 +671,18 @@ def animate_env_living_motion(info, frame_start, frame_end, zone, ferris_deg_per
                 sp.keyframe_insert("location", frame=f)
                 sp.keyframe_insert("scale", frame=f)
 
-    # Touring car steam puffs pulsing subtly
+    # Touring car steam puffs pulsing smoothly (only active in engine breakdown shots!)
     steam = dyn.get("car_steam")
-    if steam is not None:
-        for f in range(frame_start, frame_end, 2):
+    if animate_steam and steam is not None:
+        for f in range(frame_start, frame_end):
             t = (f - frame_start) / fps
             steam.scale = (1.0 + 0.14 * math.sin(t * 8.0), 1.0 + 0.14 * math.cos(t * 7.0), 1.0 + 0.20 * abs(math.sin(t * 6.0)))
             steam.keyframe_insert("scale", frame=f)
 
-    # Atmospheric dust drift
+    # Atmospheric dust drift (skipped if shot hides dust!)
     dust = dyn.get("dust_clouds")
-    if dust is not None:
-        for f in range(frame_start, frame_end, 2):
+    if animate_dust and dust is not None:
+        for f in range(frame_start, frame_end):
             t = (f - frame_start) / fps
             dust.location.x = -0.35 * t
             dust.location.z = 0.06 * math.sin(t * 4.0)
@@ -688,7 +693,7 @@ def animate_env_living_motion(info, frame_start, frame_end, zone, ferris_deg_per
 # 6. CUSTOM 1904 HERO STORY PROPS (REALISTIC-POLY + PBR)
 # ====================================================================
 def build_tailor_scissors_3d(col, loc=(0.0, 0.0, 0.0)):
-    """SH12: Gunting besi besar era 1904 ber-pivot dua bilah tajam + baut kuningan."""
+    """SH12: Gunting besi besar era 1904 dipegang tangan + lengan pembantu."""
     piv = bpy.data.objects.new("Hero_TailorScissors", None)
     piv.location = loc
     move_to_col(piv, col)
@@ -696,6 +701,9 @@ def build_tailor_scissors_3d(col, loc=(0.0, 0.0, 0.0)):
     mat_steel = make_pbr_colorful_mat("ShotMat_ScissorSteel", "rusty_metal_02", "#C9D0D8", tint_mix=0.72, sat=0.55, val=1.18, uv_scale=2.0, roughness_min=0.18, roughness_max=0.38, metallic=0.92)
     mat_brass = make_brass_mat("ShotMat_ScissorBrass", "#E2B542", roughness=0.22)
     mat_handle = make_painted_coach_mat("ShotMat_ScissorHandle", "#23262E", roughness=0.32, coat=0.4)
+    mat_skin = make_card_mat("ShotMat_HelperHandSkin", "#F0D2BA", roughness=0.78)
+    mat_sleeve = make_painted_coach_mat("ShotMat_HelperSleeve", "#E8E2D4", roughness=0.72, coat=0.1)
+    mat_ink = make_ink_outline_mat()
 
     blade_a = bpy.data.objects.new("Scissor_BladeA_Piv", None)
     blade_b = bpy.data.objects.new("Scissor_BladeB_Piv", None)
@@ -705,31 +713,101 @@ def build_tailor_scissors_3d(col, loc=(0.0, 0.0, 0.0)):
     blade_b.parent = piv
 
     # Hinge pivot screw at origin
-    add_cyl("Scissor_Rivet", mat_brass, col, (0, 0, 0), rot=(math.pi * 0.5, 0, 0), r=0.022, d=0.036, seg=12, parent=piv)
+    add_cyl("Scissor_Rivet", mat_brass, col, (0, 0, 0), rot=(math.pi * 0.5, 0, 0), r=0.022, d=0.036, seg=12, outline=0.003, mat_outline=mat_ink, parent=piv)
     for bname, bpiv, z_off, y_ang in [("A", blade_a, -0.008, 1), ("B", blade_b, +0.008, -1)]:
-        add_box(f"Scissor_Blade_{bname}", mat_steel, col, (0.24, z_off, 0.0), size=(0.46, 0.010, 0.055), bevel=0.004, parent=bpiv)
-        add_cyl(f"Scissor_Shank_{bname}", mat_handle, col, (-0.16, z_off, 0.018 * y_ang), rot=(0, math.pi * 0.5, 0), r=0.015, d=0.32, seg=10, parent=bpiv)
-        add_torus(f"Scissor_Loop_{bname}", mat_handle, col, (-0.36, z_off, 0.048 * y_ang), rot=(math.pi * 0.5, 0, 0), maj=0.068, min_r=0.016, seg=18, mseg=8, parent=bpiv)
+        add_box(f"Scissor_Blade_{bname}", mat_steel, col, (0.24, z_off, 0.0), size=(0.46, 0.010, 0.055), bevel=0.004, outline=0.004, mat_outline=mat_ink, parent=bpiv)
+        add_cyl(f"Scissor_Shank_{bname}", mat_handle, col, (-0.16, z_off, 0.018 * y_ang), rot=(0, math.pi * 0.5, 0), r=0.015, d=0.32, seg=10, outline=0.003, mat_outline=mat_ink, parent=bpiv)
+        add_torus(f"Scissor_Loop_{bname}", mat_handle, col, (-0.36, z_off, 0.048 * y_ang), rot=(math.pi * 0.5, 0, 0), maj=0.068, min_r=0.016, seg=18, mseg=8, outline=0.003, mat_outline=mat_ink, parent=bpiv)
+
+    # Stylized helper hand & white shirt sleeve gripping the scissor loops cleanly
+    hand_piv = bpy.data.objects.new("Scissor_HelperHand", None)
+    hand_piv.location = (-0.37, 0.0, 0.0)
+    move_to_col(hand_piv, col)
+    hand_piv.parent = piv
+    add_sphere("Scissor_Palm", mat_skin, col, (0.0, 0.0, 0.0), r=0.062, scale=(1.15, 0.72, 1.08), seg=12, rings=8, outline=0.005, mat_outline=mat_ink, parent=hand_piv)
+    add_sphere("Scissor_Thumb", mat_skin, col, (0.02, -0.042, 0.055), r=0.026, scale=(1.35, 0.85, 0.90), seg=10, rings=6, outline=0.004, mat_outline=mat_ink, parent=hand_piv)
+    for fi, fz in enumerate((0.02, -0.02, -0.055)):
+        add_sphere(f"Scissor_Finger_{fi}", mat_skin, col, (0.035, -0.038, fz), r=0.021, scale=(1.2, 0.9, 0.85), seg=8, rings=6, outline=0.003, mat_outline=mat_ink, parent=hand_piv)
+    add_cyl("Scissor_WristSleeve", mat_sleeve, col, (-0.22, 0.0, 0.0), rot=(0, math.pi * 0.5, 0), r=0.048, r2=0.060, d=0.36, seg=14, outline=0.005, mat_outline=mat_ink, parent=hand_piv)
 
     return {"root": piv, "blade_a": blade_a, "blade_b": blade_b}
 
 
-def build_tumbling_dice_3d(col, loc=(0.0, 0.0, 0.0), count=2):
-    """SH11: Dadu gading kayu dengan titik-titik mata gelap jatuh dari saku kosong Carvajal."""
-    mat_ivory = make_painted_coach_mat("ShotMat_DiceIvory", "#F4EFE2", roughness=0.28, coat=0.45)
-    mat_pip = make_card_mat("ShotMat_DicePip", "#1A1B20", roughness=0.40)
+def build_tumbling_dice_3d(col, loc=(0.0, 0.0, 0.0), count=2, scale=1.65):
+    """SH11: Dadu gading besar ber-outline tinta jatuh dari saku kosong Carvajal."""
+    mat_ivory = make_painted_coach_mat("ShotMat_DiceIvory", "#FAF5E6", roughness=0.22, coat=0.55)
+    mat_pip = make_card_mat("ShotMat_DicePip", "#15161A", roughness=0.40)
+    mat_ink = make_ink_outline_mat()
     dice_list = []
     for di in range(count):
         dp = bpy.data.objects.new(f"Hero_Dice_{di}", None)
-        dp.location = (loc[0] + di * 0.09, loc[1], loc[2])
+        dp.location = (loc[0] + di * 0.14, loc[1], loc[2])
+        dp.scale = (scale, scale, scale)
         move_to_col(dp, col)
-        add_box(f"Dice_{di}_Body", mat_ivory, col, (0, 0, 0), size=(0.055, 0.055, 0.055), bevel=0.008, parent=dp)
-        # Pips on front & top faces
-        add_sphere(f"Dice_{di}_PipF", mat_pip, col, (0, -0.028, 0), r=0.006, seg=8, rings=6, parent=dp)
-        for px, py in [(-0.013, -0.013), (0.013, 0.013), (-0.013, 0.013), (0.013, -0.013)]:
-            add_sphere(f"Dice_{di}_PipT_{px:.2f}_{py:.2f}", mat_pip, col, (px, py, 0.028), r=0.0055, seg=8, rings=6, parent=dp)
+        add_box(f"Dice_{di}_Body", mat_ivory, col, (0, 0, 0), size=(0.058, 0.058, 0.058), bevel=0.009, outline=0.004, mat_outline=mat_ink, parent=dp)
+        # High-contrast pips on front (-Y), top (+Z), and side (+X/-X) faces
+        add_sphere(f"Dice_{di}_PipF", mat_pip, col, (0, -0.030, 0), r=0.0075, seg=8, rings=6, parent=dp)
+        for px, py in [(-0.014, -0.014), (0.014, 0.014), (-0.014, 0.014), (0.014, -0.014)]:
+            add_sphere(f"Dice_{di}_PipT_{px:.2f}_{py:.2f}", mat_pip, col, (px, py, 0.030), r=0.0065, seg=8, rings=6, parent=dp)
+        for sx in (-0.030, 0.030):
+            for pz in (-0.013, 0.013):
+                add_sphere(f"Dice_{di}_PipS_{sx:.2f}_{pz:.2f}", mat_pip, col, (sx, 0.0, pz), r=0.0065, seg=8, rings=6, parent=dp)
         dice_list.append(dp)
     return dice_list
+
+
+def build_empty_pocket_3d(col, loc=(0.0, 0.0, 0.0), scale=1.0):
+    """SH11: Saku celana putih terbalik ke luar menandakan Carvajal benar-benar bokek."""
+    mat_cloth = make_card_mat("ShotMat_EmptyPocket", "#FAF7EE", roughness=0.78)
+    mat_ink = make_ink_outline_mat()
+    piv = bpy.data.objects.new("Hero_EmptyPocket", None)
+    piv.location = loc
+    piv.scale = (scale, scale, scale)
+    move_to_col(piv, col)
+    add_sphere("Pocket_Pouch", mat_cloth, col, (-0.04, 0.0, -0.04), rot=(0, -0.45, 0), r=0.052, scale=(1.15, 0.45, 1.35), seg=12, rings=8, outline=0.004, mat_outline=mat_ink, parent=piv)
+    add_box("Pocket_Rim", mat_cloth, col, (-0.01, 0.0, 0.015), rot=(0, -0.35, 0), size=(0.055, 0.035, 0.025), bevel=0.006, outline=0.003, mat_outline=mat_ink, parent=piv)
+    return piv
+
+
+def build_hero_apple_3d(col, loc=(0.0, 0.0, 0.0), scale=1.45):
+    """SH14: Apel kebun hijau-kemerahan + tangkai + remahan gigitan jelas."""
+    piv = bpy.data.objects.new("Hero_BadApple", None)
+    piv.location = loc
+    piv.scale = (scale, scale, scale)
+    move_to_col(piv, col)
+    mat_ap = make_painted_coach_mat("ShotMat_HeroApple", "#7FA33E", roughness=0.28, coat=0.45)
+    mat_bruise = make_card_mat("ShotMat_AppleBruise", "#5E4B24", roughness=0.78)
+    mat_stem = make_card_mat("ShotMat_AppleStem", "#4B321C", roughness=0.80)
+    mat_leaf = make_painted_coach_mat("ShotMat_AppleLeaf", "#4E9F4A", roughness=0.45, coat=0.2)
+    mat_crumb = make_painted_coach_mat("ShotMat_AppleCrumb", "#F4ECC8", roughness=0.45, coat=0.2)
+    mat_ink = make_ink_outline_mat()
+
+    body = add_sphere("Apple_Body", mat_ap, col, (0, 0, 0), r=0.058, scale=(1.04, 1.0, 0.94), seg=14, rings=10, outline=0.0045, mat_outline=mat_ink, parent=piv)
+    add_sphere("Apple_BruiseSpot", mat_bruise, col, (0.022, -0.045, -0.008), r=0.024, scale=(1.0, 0.45, 1.0), seg=10, rings=6, parent=body)
+    add_cyl("Apple_Stem", mat_stem, col, (0.0, 0.0, 0.062), rot=(0.15, -0.22, 0), r=0.007, r2=0.010, d=0.042, seg=8, outline=0.002, mat_outline=mat_ink, parent=body)
+    add_box("Apple_Leaf", mat_leaf, col, (0.028, -0.005, 0.074), rot=(0.25, 0.45, 0.3), size=(0.045, 0.022, 0.006), bevel=0.002, outline=0.002, mat_outline=mat_ink, parent=body)
+
+    crumbs = []
+    for ci in range(3):
+        cr = add_sphere(f"Apple_Crumb_{ci}", mat_crumb, col, (0, -0.08, 0.02), r=0.016, scale=(1.2, 0.9, 0.8), seg=8, rings=6, outline=0.002, mat_outline=mat_ink)
+        crumbs.append(cr)
+    return {"root": piv, "body": body, "crumbs": crumbs}
+
+
+def build_liquid_stream_3d(col, name, hex_color="#D97C1C", loc=(0.0, 0.0, 0.0), length=0.24):
+    """SH21: Aliran cairan & tetesan mengilap (air/strychnine/brandy) masuk ke mulut/sendok."""
+    piv = bpy.data.objects.new(name, None)
+    piv.location = loc
+    move_to_col(piv, col)
+    mat_liq = make_glass_mat(f"ShotMat_Liq_{name}", hex_color, alpha=0.86)
+    mat_drop = make_painted_coach_mat(f"ShotMat_Drop_{name}", hex_color, roughness=0.14, coat=0.85)
+    pts = [(0.0, 0.0, 0.0, 0.55), (-0.015, -0.005, -length * 0.45, 1.0), (-0.022, -0.010, -length, 0.72)]
+    add_curve_tube(f"{name}_Stream", pts, radius=0.015, mat=mat_liq, col=col, parent=piv, bevel_res=3)
+    drops = []
+    for di in range(3):
+        dr = add_sphere(f"{name}_Drop_{di}", mat_drop, col, (-0.010 * di, -0.004 * di, -length * (0.25 + 0.35 * di)), r=0.018 - 0.002 * di, scale=(0.85, 0.85, 1.35), seg=10, rings=8, parent=piv)
+        drops.append(dr)
+    return {"root": piv, "drops": drops}
 
 
 def build_strychnine_hero_bottle_3d(col, loc=(0.0, 0.0, 0.0), scale=1.0):
@@ -827,11 +905,18 @@ def build_muzzle_flash_3d(col, loc=(0.0, 0.0, 0.0)):
 
 
 def build_cut_cloth_scraps_3d(col, loc=(0.0, 0.0, 0.0)):
-    mat_pant = make_card_mat("ShotMat_CutCloth", "#2F3542", roughness=0.82)
+    """SH12: Dua potongan ujung celana panjang navy berjahit lipatan bawah & garis tinta."""
+    mat_pant = make_card_mat("ShotMat_CutCloth", "#252E3D", roughness=0.82)
+    mat_seam = make_card_mat("ShotMat_CutClothHem", "#171D28", roughness=0.85)
+    mat_ink = make_ink_outline_mat()
     scraps = []
-    for si, dx in enumerate((-0.09, 0.09)):
-        o = add_cyl(f"ClothScrap_{si}", mat_pant, col, (loc[0] + dx, loc[1], loc[2]), r=0.055, r2=0.048, d=0.20, seg=14)
-        scraps.append(o)
+    for si, dx in enumerate((-0.084, 0.084)):
+        piv = bpy.data.objects.new(f"ClothScrapPiv_{si}", None)
+        piv.location = (loc[0] + dx, loc[1], loc[2])
+        move_to_col(piv, col)
+        add_cyl(f"ClothScrap_{si}", mat_pant, col, (0, 0, 0), r=0.042, r2=0.050, d=0.25, seg=18, outline=0.004, mat_outline=mat_ink, parent=piv)
+        add_torus(f"ClothScrapHem_{si}", mat_seam, col, (0, 0, -0.12), maj=0.043, min_r=0.006, seg=18, mseg=6, parent=piv)
+        scraps.append(piv)
     return scraps
 
 
@@ -848,17 +933,21 @@ def build_smear_arcs_3d(col, loc=(0.0, 0.0, 0.0), hex_color="#FFE082", n_arcs=4)
     return piv
 
 
-def build_hallucination_finish_arch_3d(col, loc=(24.0, 0.0, 2.0)):
-    """SH22: Garis finis fatamorgana berkilau emas melayang di cakrawala bukit Missouri."""
+def build_hallucination_finish_arch_3d(col, loc=(24.0, 0.0, 2.0), scale=1.35, rot_z=0.0):
+    """SH22: Garis finis fatamorgana berkilau emas menghadap kamera di cakrawala Missouri."""
     piv = bpy.data.objects.new("Hero_HallucinationFinish", None)
     piv.location = loc
-    piv.rotation_euler = (0.0, 0.0, math.radians(-90.0))
+    piv.rotation_euler = (0.0, 0.0, float(rot_z))
+    piv.scale = (scale, scale, scale)
     move_to_col(piv, col)
-    mat_glow = make_emissive_mat("ShotMat_MirageGold", "#FFE89A", strength=3.4)
-    add_cyl("Mirage_PostL", mat_glow, col, (-1.8, 0, 1.2), r=0.09, d=2.6, seg=10, parent=piv)
-    add_cyl("Mirage_PostR", mat_glow, col, (+1.8, 0, 1.2), r=0.09, d=2.6, seg=10, parent=piv)
-    add_box("Mirage_Banner", mat_glow, col, (0, 0, 2.35), size=(4.2, 0.08, 0.62), bevel=0.01, parent=piv)
-    add_text_3d("Mirage_Txt", "FINISH", make_card_mat("ShotMat_MirageInk", "#3A2208"), col, loc=(0, -0.06, 2.35), rot=(math.pi * 0.5, 0, 0), size=0.42, extrude=0.02, parent=piv)
+    mat_glow = make_emissive_mat("ShotMat_MirageGold", "#FFE875", strength=4.2)
+    mat_halo = make_emissive_mat("ShotMat_MirageHalo", "#FFF4B8", strength=2.4)
+    mat_ink = make_card_mat("ShotMat_MirageInk", "#3A1F04")
+    add_cyl("Mirage_PostL", mat_glow, col, (-2.2, 0, 1.6), r=0.14, d=3.4, seg=12, parent=piv)
+    add_cyl("Mirage_PostR", mat_glow, col, (+2.2, 0, 1.6), r=0.14, d=3.4, seg=12, parent=piv)
+    add_torus("Mirage_HaloRing", mat_halo, col, (0, 0.15, 2.85), rot=(math.pi * 0.5, 0, 0), maj=2.85, min_r=0.08, seg=28, mseg=6, parent=piv)
+    add_box("Mirage_Banner", mat_glow, col, (0, 0, 3.05), size=(5.2, 0.12, 0.92), bevel=0.02, parent=piv)
+    add_text_3d("Mirage_Txt", "FINISH", mat_ink, col, loc=(0, -0.10, 3.05), rot=(math.pi * 0.5, 0, 0), size=0.68, extrude=0.03, parent=piv)
     for ch in piv.children_recursive:
         ch.visible_shadow = False
     return piv
@@ -869,9 +958,9 @@ def build_hallucination_finish_arch_3d(col, loc=(24.0, 0.0, 2.0)):
 # ====================================================================
 def configure_cycles_animation_render(scene, samples=16, scale_pct=100, has_4layer=True):
     """
-    Siapkan Cycles CPU dengan 4-view-layer outline wrapping:
+    Siapkan Cycles CPU dengan 4-view-layer outline wrapping + True 3D Motion Blur:
       - VL_Body / default ViewLayer: full `samples` + OpenImageDenoise
-      - VL_Torso_Outline, VL_Limbs_And_Back, VL_Head: `max(4, samples // 4)` + no denoiser (tajam)
+      - VL_Torso_Outline, VL_Limbs_And_Back, VL_Head: `max(6, samples // 2)` + no denoiser (tajam)
     """
     from characters_bpy import convert_materials_for_cycles_cel
 
@@ -881,7 +970,7 @@ def configure_cycles_animation_render(scene, samples=16, scale_pct=100, has_4lay
     scene.cycles.device = "CPU"
     scene.cycles.samples = int(samples)
     scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = 0.025
+    scene.cycles.adaptive_threshold = 0.03
     scene.cycles.use_denoising = True
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
     scene.cycles.max_bounces = 4
@@ -892,8 +981,14 @@ def configure_cycles_animation_render(scene, samples=16, scale_pct=100, has_4lay
     scene.render.resolution_percentage = int(scale_pct)
     scene.render.film_transparent = bool(has_4layer)
 
+    scene.render.use_motion_blur = True
+    scene.render.motion_blur_shutter = 0.45
+    scene.render.motion_blur_position = "CENTER"
+    if hasattr(scene.cycles, "rolling_shutter_type"):
+        scene.cycles.rolling_shutter_type = "NONE"
+
     pure_2d_layers = {"VL_Torso_Outline", "VL_Limbs_And_Back", "VL_Head"}
-    fast_2d_samples = max(4, int(samples) // 4)
+    fast_2d_samples = max(6, int(samples) // 2)
     for vl in scene.view_layers:
         is_2d = vl.name in pure_2d_layers
         if hasattr(vl, "samples"):

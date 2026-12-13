@@ -524,10 +524,26 @@ def make_ink_outline_mat(name="Mat_Env_Outline_Ink", hex_color="#12141B"):
     emit = n.new("ShaderNodeEmission")
     emit.inputs["Color"].default_value = (*hex_to_linear(hex_color), 1.0)
     emit.inputs["Strength"].default_value = 1.0
-    l.new(emit.outputs["Emission"], out.inputs["Surface"])
+    # Built-in Cycles backface-cull wrapper so props built after scene setup never render solid black!
+    geo = n.new("ShaderNodeNewGeometry")
+    lp = n.new("ShaderNodeLightPath")
+    inv_bf = n.new("ShaderNodeMath"); inv_bf.operation = "SUBTRACT"; inv_bf.inputs[0].default_value = 1.0
+    l.new(geo.outputs["Backfacing"], inv_bf.inputs[1])
+    ink_mask = n.new("ShaderNodeMath"); ink_mask.operation = "MULTIPLY"
+    l.new(lp.outputs["Is Camera Ray"], ink_mask.inputs[0])
+    l.new(inv_bf.outputs["Value"], ink_mask.inputs[1])
+    ink_bin = n.new("ShaderNodeMath"); ink_bin.operation = "GREATER_THAN"; ink_bin.inputs[1].default_value = 0.5
+    l.new(ink_mask.outputs["Value"], ink_bin.inputs[0])
+    transp = n.new("ShaderNodeBsdfTransparent")
+    mix_sh = n.new("ShaderNodeMixShader")
+    l.new(ink_bin.outputs["Value"], mix_sh.inputs["Fac"])
+    l.new(transp.outputs["BSDF"], mix_sh.inputs[1])
+    l.new(emit.outputs["Emission"], mix_sh.inputs[2])
+    l.new(mix_sh.outputs["Shader"], out.inputs["Surface"])
     mat.use_backface_culling = True
     if hasattr(mat, "use_backface_culling_shadow"):
         mat.use_backface_culling_shadow = True
+    mat["_cycles_bf_wrapped"] = True
     return mat
 
 
@@ -544,11 +560,11 @@ SKY_MOODS = {
         "cloud_hex": "#FFF9EC",
         "cloud_shadow": "#C7D0E2",
         "cloud_cov": 0.46,
-        "amb_strength": 0.28,
-        "sun_energy": 4.2,
+        "amb_strength": 0.16,
+        "sun_energy": 5.0,
         "sun_color": "#FFF2D4",
-        "sun_rot_deg": (64.0, 12.0, -34.0),
-        "rim_energy": 1.4,
+        "sun_rot_deg": (58.0, 12.0, -34.0),
+        "rim_energy": 0.45,
         "rim_color": "#FFE0A8",
         "rim_rot_deg": (110.0, 0.0, 145.0),
     },
@@ -561,11 +577,11 @@ SKY_MOODS = {
         "cloud_hex": "#FFDCA8",
         "cloud_shadow": "#8D799E",
         "cloud_cov": 0.50,
-        "amb_strength": 0.24,
-        "sun_energy": 3.8,
+        "amb_strength": 0.15,
+        "sun_energy": 4.5,
         "sun_color": "#FFBE78",
-        "sun_rot_deg": (76.0, 8.0, -24.0),
-        "rim_energy": 1.6,
+        "sun_rot_deg": (72.0, 8.0, -24.0),
+        "rim_energy": 0.55,
         "rim_color": "#FFD096",
         "rim_rot_deg": (106.0, 0.0, 155.0),
     },
@@ -578,11 +594,11 @@ SKY_MOODS = {
         "cloud_hex": "#F7ECD4",
         "cloud_shadow": "#B5BCC7",
         "cloud_cov": 0.52,
-        "amb_strength": 0.24,
-        "sun_energy": 3.9,
+        "amb_strength": 0.16,
+        "sun_energy": 4.6,
         "sun_color": "#FFE7BE",
-        "sun_rot_deg": (68.0, 10.0, -40.0),
-        "rim_energy": 1.35,
+        "sun_rot_deg": (62.0, 10.0, -40.0),
+        "rim_energy": 0.45,
         "rim_color": "#FFE2B2",
         "rim_rot_deg": (110.0, 0.0, 140.0),
     },
@@ -732,7 +748,7 @@ def setup_3light_rig(scene, col, mood="august_3pm"):
     sun_d = bpy.data.lights.new("Key_Sun_1904", type="SUN")
     sun_d.energy = float(cfg["sun_energy"])
     sun_d.color = hex_to_linear(cfg["sun_color"])
-    sun_d.angle = math.radians(1.8)
+    sun_d.angle = math.radians(0.85)
     sun_obj = bpy.data.objects.new("Key_Sun_1904", sun_d)
     sun_obj.rotation_euler = tuple(math.radians(a) for a in cfg["sun_rot_deg"])
     col.objects.link(sun_obj)

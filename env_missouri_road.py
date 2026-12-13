@@ -582,21 +582,36 @@ def _build_set_extension_and_dust(subs, mats):
             bark_mat=mats["bark"], leaf_mats=tree_mats, height=th, crown_r=tr, gnarled=True, seed=200 + ti
         )
 
-    # 5. Volumetric-style Layered Limestone Dust Clouds tightly trailing behind the 1904 Touring Car
+    # 5. Low-Hugging Multi-Puff Warm Limestone Dust Plume trailing behind the rear tires
     dust_piv = bpy.data.objects.new("MR_LimestoneDust_Clouds", None)
     dust_piv.location = (0.0, 0.0, 0.0)
     move_to_col(dust_piv, col_dyn)
     dyn_pivots["dust_clouds"] = dust_piv
 
+    dust_rng = random.Random(1904)
     dust_specs = [
-        (3.4, -1.35, 0.42, 0.72, 0.65, 0.48),
-        (2.5, -1.25, 0.54, 0.92, 0.78, 0.56),
-        (1.6, -1.40, 0.64, 1.08, 0.88, 0.66),
-        (3.3, -0.75, 0.36, 0.58, 0.52, 0.40),
+        (3.45, -1.35, 0.16, 0.34, 0.30, 0.22),
+        (3.25, -1.75, 0.14, 0.28, 0.26, 0.18),
+        (3.20, -0.95, 0.15, 0.28, 0.25, 0.19),
+        (2.85, -1.45, 0.22, 0.42, 0.36, 0.26),
+        (2.60, -1.05, 0.20, 0.38, 0.32, 0.24),
+        (2.40, -1.80, 0.18, 0.34, 0.30, 0.22),
+        (2.05, -1.35, 0.28, 0.46, 0.40, 0.30),
+        (1.80, -0.92, 0.24, 0.36, 0.32, 0.24),
+        (1.55, -1.68, 0.25, 0.40, 0.34, 0.26),
+        (1.25, -1.28, 0.32, 0.44, 0.38, 0.28),
+        (1.00, -0.85, 0.22, 0.30, 0.28, 0.20),
+        (0.85, -1.55, 0.26, 0.34, 0.30, 0.22),
+        (2.20, -0.60, 0.14, 0.22, 0.20, 0.16),
+        (1.45, -1.95, 0.16, 0.24, 0.22, 0.17),
     ]
     for di, (dx, dy, dz_off, sx, sy, sz) in enumerate(dust_specs):
         dz = terrain_z(dx, dy) + dz_off
-        obj = add_sphere(f"MR_DustPuff_{di}", mats["dust_fx"], col_dyn, (dx, dy, dz), r=1.0, scale=(sx, sy, sz), seg=22, rings=14, parent=dust_piv)
+        obj = add_sphere(
+            f"MR_DustPuff_{di}", mats["dust_puff_warm"], col_dyn,
+            (dx, dy, dz), rot=(dust_rng.uniform(-0.2, 0.2), 0.0, dust_rng.uniform(0, 3.14)),
+            r=1.0, scale=(sx, sy, sz), seg=16, rings=10, parent=dust_piv
+        )
         obj.visible_shadow = False
 
     # Backlit warm dust god ray (starts high out of frame)
@@ -663,8 +678,9 @@ def build_env_missouri_road(scene, mode="afternoon"):
         "leaf_dry1": make_foliage_mat("MR_Mat_LeafDry1", "#899E4E", "#647835"),
         "leaf_dry2": make_foliage_mat("MR_Mat_LeafDry2", "#A3A854", "#767D39"),
         "leaf_olive": make_foliage_mat("MR_Mat_LeafOlive", "#6E8B46", "#4E6630"),
-        "dust_fx": make_translucent_fx_mat("MR_Mat_LimestoneDustFX", "#EFE5CE", alpha=0.18, emission_strength=0.95),
-        "steam_fx": make_translucent_fx_mat("MR_Mat_SteamFX", "#F8FBFF", alpha=0.28, emission_strength=1.05),
+        "dust_fx": make_translucent_fx_mat("MR_Mat_LimestoneDustFX", "#F2E5C8", alpha=0.22, emission_strength=1.15),
+        "dust_puff_warm": make_translucent_fx_mat("MR_Mat_LimestoneDustWarm", "#F5E9CE", alpha=0.38, emission_strength=1.35),
+        "steam_fx": make_translucent_fx_mat("MR_Mat_SteamFX", "#FAFBFD", alpha=0.26, emission_strength=1.08),
     }
 
     ground_obj = _build_missouri_terrain(subs, mats)

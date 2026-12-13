@@ -23,9 +23,12 @@ from anim_common import (
     animate_env_living_motion,
     build_brandy_hero_bottle_3d,
     build_cut_cloth_scraps_3d,
+    build_empty_pocket_3d,
     build_extra_runner_prototypes,
     build_gold_medal_3d,
     build_hallucination_finish_arch_3d,
+    build_hero_apple_3d,
+    build_liquid_stream_3d,
     build_muzzle_flash_3d,
     build_raw_egg_spoon_3d,
     build_smear_arcs_3d,
@@ -47,6 +50,7 @@ from anim_common import (
 )
 from characters_bpy import build_character, ensure_collections, setup_4layer_3d_compositor
 from env_apple_orchard import build_env_apple_orchard
+from env_common import add_sphere, make_translucent_fx_mat
 from env_francis_field import build_env_francis_field
 from env_missouri_road import _slope_pitch, build_env_missouri_road
 
@@ -95,10 +99,23 @@ def _setup_orchard_shot(samples=16, scale_pct=100, heroes=None, lens=35.0, use_d
     return scene, cols, info, hero_rigs, cam
 
 
-def _animate_car_along_x(info, x_fn, frame_start, frame_end, hide_dust=False):
+def _hide_car_and_dust(info, f0):
+    dyn = info.get("dynamic_pivots", {})
+    for k in ("touring_car", "dust_clouds"):
+        ob = dyn.get(k)
+        if ob is not None:
+            ob.location = (-400.0, 0.0, -40.0)
+            ob.keyframe_insert("location", frame=f0)
+
+
+def _animate_car_along_x(info, x_fn, frame_start, frame_end, hide_dust=False, hide_steam=True):
     car = info["dynamic_pivots"]["touring_car"]
     wheels = info["dynamic_pivots"]["car_wheels"]
     dust = info["dynamic_pivots"].get("dust_clouds")
+    steam = info["dynamic_pivots"].get("car_steam")
+    if hide_steam and steam is not None:
+        steam.scale = (0.001, 0.001, 0.001)
+        steam.keyframe_insert("scale", frame=frame_start)
     tz = info["terrain_z"]
     dur = max(1, frame_end - frame_start - 1)
     x0 = x_fn(0.0, frame_start)
@@ -117,9 +134,9 @@ def _animate_car_along_x(info, x_fn, frame_start, frame_end, hide_dust=False):
             w.keyframe_insert("rotation_euler", frame=f)
         if dust is not None:
             if hide_dust:
-                dust.location = (cx - 500.0, cy, -50.0)
+                dust.location = (-400.0, cy, -40.0)
             else:
-                dust.location = (cx - 5.0, 0.0, 0.04 * math.sin(f * 0.4))
+                dust.location = (cx - 4.2, 0.0, 0.02 * math.sin(f * 0.4))
             dust.keyframe_insert("location", frame=f)
 
 
@@ -179,9 +196,9 @@ def build_SH01(scene_unused, f0, f1, samples=16, scale_pct=100):
 
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (lerp(2.8, 5.8, ease_out_expo(u)), lerp(-5.8, -3.5, ease_out_expo(u)), lerp(0.58, 1.15, ease_out_expo(u))),
-        target_fn=lambda u, f: (lerp(2.2, 4.3, u), lerp(0.2, 1.4, u), lerp(1.05, 1.45, u)),
-        lens_fn=lambda u, f: lerp(24.0, 32.0, ease_out_expo(u)),
+        loc_fn=lambda u, f: (lerp(5.8, 7.6, ease_out_expo(u)), lerp(-3.1, -2.5, ease_out_expo(u)), lerp(0.95, 1.32, ease_out_expo(u))),
+        target_fn=lambda u, f: (lerp(2.4, 4.8, u), lerp(0.2, 1.2, u), lerp(1.05, 1.30, u)),
+        lens_fn=lambda u, f: lerp(28.0, 34.0, ease_out_expo(u)),
     )
     return {"scene": scene, "info": info}
 
@@ -223,10 +240,9 @@ def build_SH02_R(scene_unused, f0, f1, samples=16, scale_pct=100):
         samples, scale_pct, mode="dramatic_dust", lens=35.0,
         heroes=[("hicks_ghost", {"override": {"pose": "robotic_stiff", "expr": "ghost_dazed"}, "name_prefix": "HicksHook_"})],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
-    # Hide touring car away on right split view so Hicks + Strychnine dominate cleanly
-    info["dynamic_pivots"]["touring_car"].location = (-400.0, 0.0, -40.0)
-    info["dynamic_pivots"]["touring_car"].keyframe_insert("location", frame=f0)
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False)
+    # Hide touring car & road dust away on right split view so Hicks + Strychnine dominate cleanly
+    _hide_car_and_dust(info, f0)
 
     hx, hy = 8.0, 1.35
     hz = info["terrain_z"](hx, hy)
@@ -239,7 +255,7 @@ def build_SH02_R(scene_unused, f0, f1, samples=16, scale_pct=100):
 
     # Prominent foreground swinging Strychnine bottle positioned below/left of Hicks' face
     bot = build_strychnine_hero_bottle_3d(cols["Col_Limbs_And_Props"], loc=(hx - 0.42, hy - 1.55, hz + 1.02), scale=0.95)
-    for f in range(f0, f1, 2):
+    for f in range(f0, f1):
         u = (f - f0) / max(1.0, float(f1 - f0 - 1))
         bot["root"].location = (hx + u * 0.9 - 0.42 + 0.10 * math.sin(u * 10.0), hy - 1.55, hz + 1.02 + 0.04 * math.cos(u * 10.0))
         bot["root"].rotation_euler = (math.radians(-10.0), math.radians(24.0 * math.sin(u * 10.0)), math.radians(12.0))
@@ -418,9 +434,8 @@ def build_SH06(scene_unused, f0, f1, samples=16, scale_pct=100):
         samples, scale_pct, mode="afternoon", lens=50.0,
         heroes=[("sullivan", {"override": {"pose": "official_inspect", "handprop": "clipboard_nowater", "expr": "serious"}, "name_prefix": "Sully06_"})],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
-    info["dynamic_pivots"]["touring_car"].location = (-400.0, 0.0, -40.0)
-    info["dynamic_pivots"]["touring_car"].keyframe_insert("location", frame=f0)
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False)
+    _hide_car_and_dust(info, f0)
 
     # Sullivan stands rigidly near Mile 12 Well (-5.5, 4.55) holding clipboard "NO WATER!"
     sx, sy = -3.4, 3.25
@@ -445,30 +460,30 @@ def build_SH06(scene_unused, f0, f1, samples=16, scale_pct=100):
 # ====================================================================
 def build_SH07(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, extra_meshes, cam = _setup_missouri_shot(
-        samples, scale_pct, mode="afternoon", lens=24.0, with_extra_runners=True,
+        samples, scale_pct, mode="afternoon", lens=26.0, with_extra_runners=True,
         heroes=[("garcia", {"override": {"pose": "clutch_chest", "expr": "choking_dust"}, "name_prefix": "Gar07_"})],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
-    _animate_car_along_x(info, lambda u, f: lerp(2.0, 12.0, u), f0, f1, hide_dust=False)
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False)
+    _animate_car_along_x(info, lambda u, f: lerp(1.9, 8.1, u), f0, f1, hide_dust=False)
 
     animate_character_travel(
         heroes["garcia"], f0, f1,
-        pos_fn=lambda u, f: (lerp(-0.5, 4.2, u), 0.75),
+        pos_fn=lambda u, f: (lerp(-0.6, 4.2, u), 0.55),
         yaw_fn=lambda u, f: math.radians(90.0),
         mode="walk", terrain_z_fn=info["terrain_z"],
     )
     npc_specs = [
-        {"x0": -1.8 - i * 1.1, "y0": 0.9 + (i % 2) * 0.75, "speed": 2.4, "rot_z": math.radians(90.0), "phase": i * 0.5, "scale": 1.0}
+        {"x0": -1.6 - i * 0.95, "y0": 0.9 + (i % 2) * 0.70, "speed": 2.1, "rot_z": math.radians(90.0), "phase": i * 0.5, "scale": 1.0}
         for i in range(4)
     ]
     animate_baked_runners(extra_meshes, info["subs"]["Dynamic_Animated"], npc_specs, f0, f1, info["terrain_z"], mode="sprint")
 
-    # Rear-quarter tracking behind Touring Car so rear bumper/wheel + dust clouds + Garcia read together
+    # Follow Garcia closely behind Touring Car so rear tires + warm dust plume + choking runners stay framed through final frame
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (lerp(2.0, 12.0, u) - 2.75, -2.25, info["terrain_z"](lerp(2.0, 12.0, u) - 2.75, -2.25) + 0.85),
-        target_fn=lambda u, f: (lerp(2.0, 12.0, u) - 4.2, 0.25, info["terrain_z"](lerp(2.0, 12.0, u) - 4.2, 0.25) + 1.05),
-        lens_fn=lambda u, f: 24.0,
+        loc_fn=lambda u, f: (lerp(-0.6, 4.2, u) + 2.2, -4.2, info["terrain_z"](lerp(-0.6, 4.2, u) + 2.2, -4.2) + 1.22),
+        target_fn=lambda u, f: (lerp(-0.6, 4.2, u) + 0.65, -0.20, info["terrain_z"](lerp(-0.6, 4.2, u) + 0.65, -0.20) + 1.00),
+        lens_fn=lambda u, f: 26.0,
     )
     return {"scene": scene, "info": info}
 
@@ -476,34 +491,44 @@ def build_SH07(scene_unused, f0, f1, samples=16, scale_pct=100):
 def build_SH08(scene_unused, f0, f1, samples=16, scale_pct=100):
     sh = SHOT_BY_ID["SH08"]
     scene, cols, info, heroes, _, cam = _setup_missouri_shot(
-        samples, scale_pct, mode="dramatic_dust", lens=65.0, use_dof=True, fstop=2.8,
+        samples, scale_pct, mode="dramatic_dust", lens=45.0, use_dof=True, fstop=2.8,
         heroes=[
             ("garcia", {"override": {"pose": "clutch_chest", "expr": "choking_dust"}, "name_prefix": "Gar08_"}),
             ("doctor", {"override": {"pose": "hold_item", "handprop": "medical_bag", "expr": "worried"}, "name_prefix": "Doc08_"}),
         ],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
-    info["dynamic_pivots"]["touring_car"].location = (-400.0, 0.0, -40.0)
-    info["dynamic_pivots"]["touring_car"].keyframe_insert("location", frame=f0)
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False)
+    _hide_car_and_dust(info, f0)
 
     animate_character_travel(
         heroes["garcia"], f0, f1,
-        pos_fn=lambda u, f: (lerp(0.8, 1.5, clamp01(u / 0.55)), 1.45),
+        pos_fn=lambda u, f: (lerp(0.8, 1.35, clamp01(u / 0.55)), 1.35),
         yaw_fn=lambda u, f: math.radians(-18.0),
         mode="collapse", terrain_z_fn=info["terrain_z"], talk_text=sh["vo_text"],
     )
     animate_character_travel(
         heroes["doctor"], f0, f1,
-        pos_fn=lambda u, f: (lerp(-1.6, 0.35, ease_out_expo(u)), 1.75),
+        pos_fn=lambda u, f: (lerp(-1.6, 0.25, ease_out_expo(u)), 1.55),
         yaw_fn=lambda u, f: math.radians(78.0),
         mode="med_rush", terrain_z_fn=info["terrain_z"],
     )
 
-    gz = info["terrain_z"](1.05, 1.50)
+    # Small warm ground impact dust puff appearing right where Garcia lands (zero giant bubble!)
+    gz = info["terrain_z"](1.35, 1.35)
+    puff_mat = make_translucent_fx_mat("SH08_ImpactDustMat", "#F2E4C8", alpha=0.32, emission_strength=1.25)
+    puff = add_sphere("SH08_ImpactPuff", puff_mat, cols["Col_Limbs_And_Props"], (1.45, 1.35, gz + 0.12), r=0.16, scale=(1.5, 1.1, 0.45), seg=14, rings=8)
+    puff.visible_shadow = False
+    for f in range(f0, f1):
+        u = (f - f0) / max(1.0, float(f1 - f0 - 1))
+        imp = math.sin(clamp01((u - 0.62) / 0.34) * math.pi)
+        sc_p = max(0.001, 0.6 + 1.2 * imp) if u >= 0.62 else 0.001
+        puff.scale = (1.5 * sc_p, 1.1 * sc_p, 0.45 * sc_p)
+        puff.keyframe_insert("scale", frame=f)
+
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (1.0 + 0.03 * math.sin(f * 0.6), -3.8 + 0.6 * u, gz + lerp(1.35, 0.95, clamp01(u / 0.7))),
-        target_fn=lambda u, f: (1.05 - 3.0 * max(0.0, (u - 0.85) / 0.15), 1.50, gz + lerp(1.05, 0.65, clamp01(u / 0.7))),
+        loc_fn=lambda u, f: (1.25 + 0.03 * math.sin(f * 0.6), -4.2 + 0.45 * u, gz + lerp(1.35, 0.98, clamp01(u / 0.7))),
+        target_fn=lambda u, f: (1.25 - 2.6 * max(0.0, (u - 0.90) / 0.10), 1.40, gz + lerp(1.00, 0.56, clamp01(u / 0.7))),
         lens_fn=lambda u, f: 45.0,
         focus_fn=lambda u, f: 5.2 - 0.6 * u,
     )
@@ -516,10 +541,14 @@ def build_SH09(scene_unused, f0, f1, samples=16, scale_pct=100):
         heroes=[("taunyane", {"override": {"pose": "runner_ready", "expr": "fierce_sprint"}, "name_prefix": "Taun09_"})],
     )
     animate_env_living_motion(info, f0, f1, "orchard")
+    for dog in info["dynamic_pivots"].get("wild_dogs", []):
+        dog.location = (-500.0, 0.0, -50.0)
+        dog.keyframe_insert("location", frame=f0)
+
     smear = build_smear_arcs_3d(cols["Col_Limbs_And_Props"], loc=(-6.0, -1.1, 0.9), hex_color="#7FE8D8")
 
     def _taun_xy(u, f):
-        x = lerp(-8.5, 4.5, u)
+        x = lerp(-8.0, 1.8, u)
         return (x, -1.10 + 0.42 * math.sin(x * 0.085))
 
     animate_character_travel(
@@ -534,7 +563,7 @@ def build_SH09(scene_unused, f0, f1, samples=16, scale_pct=100):
         smear.location = (tx, ty, info["terrain_z"](tx, ty) + 0.85)
         smear.keyframe_insert("location", frame=f)
 
-    # Matching speed Truck Right + snap zoom out at end
+    # Matching speed Truck Right + snap zoom out at end (signpost clear!)
     animate_camera_path(
         scene, cam, f0, f1,
         loc_fn=lambda u, f: (_taun_xy(u, f)[0] + 0.3, -5.6, info["terrain_z"](*_taun_xy(u, f)) + 1.45),
@@ -546,7 +575,7 @@ def build_SH09(scene_unused, f0, f1, samples=16, scale_pct=100):
 
 def build_SH10(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, cam = _setup_orchard_shot(
-        samples, scale_pct, lens=24.0,
+        samples, scale_pct, lens=26.0,
         heroes=[("taunyane", {"override": {"pose": "runner_ready", "expr": "panicked_wide"}, "name_prefix": "Taun10_"})],
     )
     animate_env_living_motion(info, f0, f1, "orchard")
@@ -554,38 +583,57 @@ def build_SH10(scene_unused, f0, f1, samples=16, scale_pct=100):
 
     def _zig(u, f):
         x = lerp(-2.5, 7.5, ease_in_out_cubic(clamp01((u - 0.14) / 0.86)))
-        y = -1.2 + 1.35 * math.sin(u * math.pi * 2.5)
+        y = -1.2 + 1.25 * math.sin(u * math.pi * 2.5)
         return (x, y)
 
     animate_character_travel(
         heroes["taunyane"], f0, f1,
         pos_fn=_zig,
-        yaw_fn=lambda u, f: math.radians(90.0 + 32.0 * math.cos(u * math.pi * 2.5)),
+        yaw_fn=lambda u, f: math.radians(90.0 + 28.0 * math.cos(u * math.pi * 2.5)),
         mode="sprint", terrain_z_fn=info["terrain_z"],
     )
     for di, dog in enumerate(dogs):
-        lag = 0.85 + di * 0.55
-        dog.scale = (1.15, 1.15, 1.15)
-        for f in range(f0, f1, 2):
+        lag = 0.90 + di * 0.62
+        dog.scale = (1.12, 1.12, 1.12)
+        fl = bpy.data.objects.get(f"{dog.name}_LegFL_Piv")
+        fr = bpy.data.objects.get(f"{dog.name}_LegFR_Piv")
+        rl = bpy.data.objects.get(f"{dog.name}_LegRL_Piv")
+        rr = bpy.data.objects.get(f"{dog.name}_LegRR_Piv")
+        jaw = bpy.data.objects.get(f"{dog.name}_Jaw_Piv")
+        tail = bpy.data.objects.get(f"{dog.name}_Tail_Piv")
+        for f in range(f0, f1):
             u = (f - f0) / max(1.0, float(f1 - f0 - 1))
             tx, ty = _zig(clamp01(u - 0.04 * (di + 1)), f)
-            dx, dy = tx - lag, ty - 0.15 + di * 0.45
-            hop = 0.16 * abs(math.sin(f * 0.55 + di))
+            dx, dy = tx - lag, ty - 0.12 + di * 0.42
+            hop = 0.14 * abs(math.sin(f * 0.55 + di))
             dog.location = (dx, dy, info["terrain_z"](dx, dy) + hop)
-            dog.rotation_euler = (0.0, -0.15 * math.sin(f * 0.55), 0.25 * math.cos(u * math.pi * 2.5))
+            dog.rotation_euler = (0.0, -0.14 * math.sin(f * 0.55 + di), 0.25 * math.cos(u * math.pi * 2.5))
             dog.keyframe_insert("location", frame=f)
             dog.keyframe_insert("rotation_euler", frame=f)
+            sw = 0.72 * math.sin(f * 0.65 + di * 0.8)
+            if fl and fr:
+                fl.rotation_euler = (0.0, -sw - 0.15, 0.0); fl.keyframe_insert("rotation_euler", frame=f)
+                fr.rotation_euler = (0.0, -sw + 0.15, 0.0); fr.keyframe_insert("rotation_euler", frame=f)
+            if rl and rr:
+                rl.rotation_euler = (0.0, sw + 0.15, 0.0); rl.keyframe_insert("rotation_euler", frame=f)
+                rr.rotation_euler = (0.0, sw - 0.15, 0.0); rr.keyframe_insert("rotation_euler", frame=f)
+            if jaw:
+                jaw.rotation_euler = (0.0, 0.18 + 0.22 * abs(math.sin(f * 0.48 + di)), 0.0)
+                jaw.keyframe_insert("rotation_euler", frame=f)
+            if tail:
+                tail.rotation_euler = (0.0, 0.0, 0.42 * math.sin(f * 0.85 + di))
+                tail.keyframe_insert("rotation_euler", frame=f)
 
-    # 35-degree Orbit Parallax framing BOTH pursuing wild dogs & panicked Taunyane together
+    # 35-degree Orbit Parallax framing BOTH 3D cartoon pursuing wild dogs & panicked Taunyane together
     animate_camera_path(
         scene, cam, f0, f1,
         loc_fn=lambda u, f: (
-            _zig(u, f)[0] - 4.5 * math.sin(u * math.radians(38.0)) - 0.8,
-            _zig(u, f)[1] - 4.5 * math.cos(u * math.radians(38.0)),
-            info["terrain_z"](*_zig(u, f)) + 1.55,
+            _zig(u, f)[0] - 4.6 * math.sin(u * math.radians(36.0)) - 0.8,
+            _zig(u, f)[1] - 4.6 * math.cos(u * math.radians(36.0)),
+            info["terrain_z"](*_zig(u, f)) + 1.48,
         ),
-        target_fn=lambda u, f: (_zig(u, f)[0] - 0.55, _zig(u, f)[1], info["terrain_z"](*_zig(u, f)) + 0.85),
-        lens_fn=lambda u, f: 24.0,
+        target_fn=lambda u, f: (_zig(u, f)[0] - 0.55, _zig(u, f)[1], info["terrain_z"](*_zig(u, f)) + 0.80),
+        lens_fn=lambda u, f: 26.0,
     )
     return {"scene": scene, "info": info}
 
@@ -593,7 +641,7 @@ def build_SH10(scene_unused, f0, f1, samples=16, scale_pct=100):
 def build_SH11(scene_unused, f0, f1, samples=16, scale_pct=100):
     sh = SHOT_BY_ID["SH11"]
     scene, cols, info, heroes, _, cam = _setup_francis_shot(
-        samples, scale_pct, mode="afternoon", lens=35.0,
+        samples, scale_pct, mode="afternoon", lens=34.0,
         heroes=[("carvajal", {"override": {"outfit": "carvajal_longpants", "handprop": "none", "pose": "relaxed", "expr": "bouncy_cheer"}, "name_prefix": "Carv11_"})],
     )
     animate_env_living_motion(info, f0, f1, "francis")
@@ -604,23 +652,29 @@ def build_SH11(scene_unused, f0, f1, samples=16, scale_pct=100):
         yaw_fn=lambda u, f: math.radians(14.0),
         mode="hitchhike_broke", terrain_z_fn=info["terrain_z"], talk_text=sh["vo_text"],
     )
-    # Tumbling 3D dice falling from empty pockets onto track!
-    dice = build_tumbling_dice_3d(cols["Col_Limbs_And_Props"], loc=(cx - 0.25, cy - 0.15, 0.72), count=2)
+    # Turned-out empty pocket attached to Carvajal's left hip
+    pocket = build_empty_pocket_3d(cols["Col_Limbs_And_Props"], loc=(-0.20, -0.05, 0.14), scale=1.25)
+    pocket.parent = heroes["carvajal"]["piv_torso"]
+    pocket.matrix_parent_inverse = Matrix.Identity(4)
+
+    # Large, high-contrast ivory dice tumbling from empty pockets onto track clearly above subtitle pill!
+    dice = build_tumbling_dice_3d(cols["Col_Limbs_And_Props"], loc=(cx - 0.14, cy - 0.18, 0.76), count=2, scale=1.65)
     for di, d in enumerate(dice):
         for f in range(f0, f1):
             u = (f - f0) / max(1.0, float(f1 - f0 - 1))
-            fall = clamp01((u - 0.15 - di * 0.08) / 0.45)
-            d.location = (cx - 0.28 + di * 0.14 + 0.18 * fall, cy - 0.25 - 0.12 * fall, lerp(0.72, 0.03, fall * fall))
-            d.rotation_euler = (fall * 7.5, fall * 5.2, fall * 4.0)
+            fall = clamp01((u - 0.12 - di * 0.08) / 0.45)
+            bounce = 0.14 * math.sin(clamp01((u - 0.57 - di * 0.06) / 0.18) * math.pi) if u >= 0.57 else 0.0
+            d.location = (cx - 0.14 + di * 0.22 + 0.08 * fall, cy - 0.18 - 0.10 * fall, lerp(0.76, 0.06, fall * fall) + bounce)
+            d.rotation_euler = (fall * 7.5 + di * 0.4, fall * 5.2, fall * 4.0)
             d.keyframe_insert("location", frame=f)
             d.keyframe_insert("rotation_euler", frame=f)
 
-    # Slight Dutch angle tracking up slightly to shoe & thumb
+    # Slight Dutch angle framing full hitchhiker thumb, turned-out empty pocket, and tumbling dice
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (cx + 0.35, cy - 3.35 + 0.35 * u, 1.05),
-        target_fn=lambda u, f: (cx, cy, 0.92),
-        lens_fn=lambda u, f: 35.0,
+        loc_fn=lambda u, f: (cx + 0.28, cy - 3.10 + 0.25 * u, 1.02),
+        target_fn=lambda u, f: (cx + 0.04, cy, 0.72),
+        lens_fn=lambda u, f: 34.0,
         roll_fn=lambda u, f: math.radians(-5.0),
     )
     return {"scene": scene, "info": info}
@@ -628,7 +682,7 @@ def build_SH11(scene_unused, f0, f1, samples=16, scale_pct=100):
 
 def build_SH12(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, _, cam = _setup_francis_shot(
-        samples, scale_pct, mode="afternoon", lens=85.0, use_dof=True, fstop=2.8,
+        samples, scale_pct, mode="afternoon", lens=62.0, use_dof=True, fstop=2.8,
         heroes=[("carvajal", {"override": {"outfit": "carvajal_shorts", "handprop": "none", "pose": "akimbo", "expr": "happy"}, "name_prefix": "Carv12_"})],
     )
     animate_env_living_motion(info, f0, f1, "francis")
@@ -640,14 +694,17 @@ def build_SH12(scene_unused, f0, f1, samples=16, scale_pct=100):
         mode="idle", terrain_z_fn=info["terrain_z"],
     )
 
-    sc = build_tailor_scissors_3d(cols["Col_Limbs_And_Props"], loc=(cx + 0.18, cy - 0.24, 0.38))
-    scraps = build_cut_cloth_scraps_3d(cols["Col_Limbs_And_Props"], loc=(cx, cy - 0.04, 0.32))
+    sc = build_tailor_scissors_3d(cols["Col_Limbs_And_Props"], loc=(cx + 0.34, cy - 0.22, 0.35))
+    sc["root"].scale = (0.86, 0.86, 0.86)
+    scraps = build_cut_cloth_scraps_3d(cols["Col_Limbs_And_Props"], loc=(cx, cy, 0.24))
     for f in range(f0, f1):
         u = (f - f0) / max(1.0, float(f1 - f0 - 1))
-        # Snip twice cleanly at u=0.35 and u=0.65 with frame hold feel!
-        ang = 0.42 * abs(math.sin(u * math.pi * 2.2))
-        sc["root"].location = (lerp(cx + 0.45, cx - 0.18, clamp01(u / 0.80)), cy - 0.22, 0.36)
-        sc["root"].rotation_euler = (0.0, 0.0, math.radians(-165.0))
+        # Snip twice cleanly at u=0.36 (right leg) & u=0.62 (left leg) from right side with bright steel + helper hand!
+        snip1 = abs(math.sin(clamp01((u - 0.22) / 0.20) * math.pi)) if 0.22 <= u <= 0.42 else 0.0
+        snip2 = abs(math.sin(clamp01((u - 0.50) / 0.20) * math.pi)) if 0.50 <= u <= 0.70 else 0.0
+        ang = 0.42 * max(snip1, snip2, 0.12)
+        sc["root"].location = (lerp(cx + 0.34, cx - 0.12, clamp01(u / 0.78)), cy - 0.22, 0.35)
+        sc["root"].rotation_euler = (0.0, 0.0, math.radians(-158.0))
         sc["blade_a"].rotation_euler = (0.0, +ang, 0.0)
         sc["blade_b"].rotation_euler = (0.0, -ang, 0.0)
         sc["root"].keyframe_insert("location", frame=f)
@@ -655,20 +712,27 @@ def build_SH12(scene_unused, f0, f1, samples=16, scale_pct=100):
         sc["blade_a"].keyframe_insert("rotation_euler", frame=f)
         sc["blade_b"].keyframe_insert("rotation_euler", frame=f)
 
-        drop = clamp01((u - 0.42) / 0.45)
+        # Left & right pant cuffs cut free cleanly at u=0.36 & u=0.62!
         for si, sp in enumerate(scraps):
-            sp.location = (cx + (-0.09 if si == 0 else 0.09) * (1.0 + drop), cy - 0.06 - 0.12 * drop, lerp(0.34, 0.08, drop * drop))
-            sp.rotation_euler = (drop * 1.4, (si * 2 - 1) * drop * 0.9, 0.0)
+            t_cut = 0.62 if si == 0 else 0.36
+            lx_s = cx + (-0.084 if si == 0 else +0.084)
+            if u < t_cut:
+                sp.location = (lx_s, cy, 0.24)
+                sp.rotation_euler = (0.0, 0.0, 0.0)
+            else:
+                drop = clamp01((u - t_cut) / 0.28)
+                sp.location = (lx_s + (-0.12 if si == 0 else 0.14) * drop, cy - 0.10 * drop, lerp(0.24, 0.05, drop * drop))
+                sp.rotation_euler = (drop * 1.45, (si * 2 - 1) * drop * 0.85, 0.0)
             sp.keyframe_insert("location", frame=f)
             sp.keyframe_insert("rotation_euler", frame=f)
 
-    # 85 mm Macro Insert on knees/pants with whip-pan right at very end
+    # 54 mm close-up on knees, scissor cut + helper hand & falling pant cuffs, with clean whip-pan right at end
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (cx + 0.05, cy - 1.95, 0.46),
-        target_fn=lambda u, f: (cx + 3.2 * max(0.0, (u - 0.85) / 0.15), cy, 0.38),
-        lens_fn=lambda u, f: 85.0,
-        focus_fn=lambda u, f: 1.95,
+        loc_fn=lambda u, f: (cx + 0.18, cy - 2.30, 0.44),
+        target_fn=lambda u, f: (cx + 0.10 + 2.8 * max(0.0, (u - 0.86) / 0.14), cy, 0.36),
+        lens_fn=lambda u, f: 54.0,
+        focus_fn=lambda u, f: 2.30,
     )
     return {"scene": scene, "info": info}
 
@@ -698,32 +762,69 @@ def build_SH13(scene_unused, f0, f1, samples=16, scale_pct=100):
 
 
 def build_SH14(scene_unused, f0, f1, samples=16, scale_pct=100):
-    sh = SHOT_BY_ID["SH14"]
     scene, cols, info, heroes, cam = _setup_orchard_shot(
-        samples, scale_pct, lens=35.0,
-        heroes=[("carvajal", {"override": {"outfit": "carvajal_shorts", "handprop": "bad_apple", "pose": "hold_item", "expr": "nauseous_green"}, "name_prefix": "Carv14_"})],
+        samples, scale_pct, lens=34.0,
+        heroes=[("carvajal", {"override": {"outfit": "carvajal_shorts", "handprop": "none", "pose": "hold_item", "expr": "nauseous_green"}, "name_prefix": "Carv14_"})],
     )
     animate_env_living_motion(info, f0, f1, "orchard")
-    cx, cy = 0.85, 3.35
+    # Stage Carvajal cleanly ON the green lawn in front of the split-rail fence (Y=1.18) so fence & orchard trees sit behind!
+    cx, cy = 0.60, 0.55
     animate_character_travel(
         heroes["carvajal"], f0, f1,
         pos_fn=lambda u, f: (cx, cy),
-        yaw_fn=lambda u, f: math.radians(-12.0),
-        mode="cramps_then_nap", terrain_z_fn=info["terrain_z"], talk_text=sh["vo_text"],
+        yaw_fn=lambda u, f: math.radians(-8.0),
+        mode="cramps_then_nap", terrain_z_fn=info["terrain_z"], talk_text="AAH OM OOH CHOMP AAH!",
     )
+
+    # Large bruised green apple parented to right hand so Carvajal lifts it right to his mouth & munches crumbs!
+    app = build_hero_apple_3d(cols["Col_Limbs_And_Props"], scale=1.45)
+    app["root"].parent = heroes["carvajal"]["piv_handR"]
+    app["root"].matrix_parent_inverse = Matrix.Identity(4)
+    app["root"].location = (0.0, -0.055, 0.045)
     tz = info["terrain_z"](cx, cy)
+    for f in range(f0, f1):
+        u = (f - f0) / max(1.0, float(f1 - f0 - 1))
+        if u < 0.40:
+            sc_a = 1.45 * (1.0 - 0.32 * clamp01((u - 0.15) / 0.25))
+            app["root"].scale = (sc_a, sc_a, sc_a)
+            app["root"].rotation_euler = (0.25 * math.sin(f * 0.7), 0.2 * u, 0.0)
+        else:
+            app["root"].scale = (0.001, 0.001, 0.001)
+        app["root"].keyframe_insert("scale", frame=f)
+        app["root"].keyframe_insert("rotation_euler", frame=f)
+
+        # Flying crunch crumbs bursting from mouth during eating beat (u = 0.08..0.39)
+        for ci, cr in enumerate(app["crumbs"]):
+            if 0.08 <= u <= 0.39:
+                cu = ((u - 0.08) * 5.5 + ci * 0.33) % 1.0
+                cr.location = (cx + 0.02 + (ci - 1) * 0.08 * cu, cy - 0.26 - 0.16 * cu, tz + 1.22 + 0.08 * math.sin(cu * math.pi) - 0.18 * (cu * cu))
+                cr.scale = (1.1, 1.1, 1.1)
+            else:
+                cr.scale = (0.001, 0.001, 0.001)
+            cr.keyframe_insert("location", frame=f)
+            cr.keyframe_insert("scale", frame=f)
+
+    # Clear unobstructed framing on the open lawn in front of fence, tracking Carvajal's side-nap so his full head & beret stay in frame!
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (cx - 0.45, lerp(cy - 3.6, cy - 2.3, ease_out_expo(clamp01(u / 0.78))), tz + lerp(1.45, 0.92, clamp01(u / 0.78))),
-        target_fn=lambda u, f: (cx, cy, tz + lerp(0.95, 0.52, clamp01(u / 0.78))),
-        lens_fn=lambda u, f: lerp(35.0, 42.0, clamp01(u / 0.78)),
+        loc_fn=lambda u, f: (
+            lerp(cx + 0.08, cx + 0.48, ease_in_out_cubic(clamp01((u - 0.56) / 0.28))),
+            lerp(cy - 3.75, cy - 3.55, ease_out_expo(clamp01(u / 0.78))),
+            tz + lerp(1.30, 0.96, clamp01(u / 0.78)),
+        ),
+        target_fn=lambda u, f: (
+            lerp(cx + 0.04, cx + 0.46, ease_in_out_cubic(clamp01((u - 0.56) / 0.28))),
+            cy,
+            tz + lerp(0.95, 0.46, clamp01(u / 0.78)),
+        ),
+        lens_fn=lambda u, f: 31.0,
     )
     return {"scene": scene, "info": info}
 
 
 def build_SH15(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, _, cam = _setup_francis_shot(
-        samples, scale_pct, mode="afternoon", lens=24.0,
+        samples, scale_pct, mode="afternoon", lens=28.0,
         heroes=[("carvajal", {"override": {"outfit": "carvajal_shorts", "handprop": "peaches_pair", "pose": "carvajal_dash", "expr": "bouncy_cheer"}, "name_prefix": "Carv15_"})],
     )
     animate_env_living_motion(info, f0, f1, "francis", ferris_deg_per_s=10.0)
@@ -741,12 +842,12 @@ def build_SH15(scene_unused, f0, f1, samples=16, scale_pct=100):
         smear.location = (lerp(-1.2, 5.2, ease_out_expo(u)), 0.0, 0.82)
         smear.keyframe_insert("location", frame=f)
 
-    # Low-angle heroic track + dramatic hold on 4th place + whip right
+    # Low-angle heroic track inside finish post (zero post obstruction!) + dramatic 4th place hold + whip right
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (lerp(1.5, 4.8, ease_out_expo(clamp01(u / 0.72))), -4.2, 0.65),
-        target_fn=lambda u, f: (lerp(0.5, 4.2, ease_out_expo(clamp01(u / 0.72))) + 4.0 * max(0.0, (u - 0.85) / 0.15), 0.5, 1.35),
-        lens_fn=lambda u, f: 24.0,
+        loc_fn=lambda u, f: (lerp(5.6, 8.2, ease_out_expo(clamp01(u / 0.78))), -2.75, 0.88),
+        target_fn=lambda u, f: (lerp(0.8, 4.6, ease_out_expo(clamp01(u / 0.78))) + 3.5 * max(0.0, (u - 0.86) / 0.14), 0.15, 1.15),
+        lens_fn=lambda u, f: 28.0,
     )
     return {"scene": scene, "info": info}
 
@@ -756,14 +857,14 @@ def build_SH15(scene_unused, f0, f1, samples=16, scale_pct=100):
 # ====================================================================
 def build_SH16(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, _, cam = _setup_missouri_shot(
-        samples, scale_pct, mode="afternoon", lens=35.0,
+        samples, scale_pct, mode="afternoon", lens=28.0,
         heroes=[("lorz", {"override": {"pose": "clutch_chest", "expr": "pain_grimace"}, "name_prefix": "Lorz16_"})],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
-    # Touring car brakes cleanly on left beside Mile 9 marker (-17.5, 3.85) while Lorz flags it down!
-    _animate_car_along_x(info, lambda u, f: lerp(-25.5, -20.2, ease_out_expo(u)), f0, f1, hide_dust=True)
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False)
+    # Touring car rolls cleanly into frame on left beside Mile 9 marker while Lorz flags it down!
+    _animate_car_along_x(info, lambda u, f: lerp(-22.5, -18.2, ease_out_expo(u)), f0, f1, hide_dust=True)
 
-    mx, my = -16.8, 0.65
+    mx, my = -16.0, 0.55
     animate_character_travel(
         heroes["lorz"], f0, f1,
         pos_fn=lambda u, f: (mx, my),
@@ -772,22 +873,22 @@ def build_SH16(scene_unused, f0, f1, samples=16, scale_pct=100):
     )
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (-16.2, -5.8, info["terrain_z"](-16.2, -5.8) + 1.65),
-        target_fn=lambda u, f: (-18.0, 0.8, info["terrain_z"](mx, my) + 1.15),
-        lens_fn=lambda u, f: 35.0,
+        loc_fn=lambda u, f: (-17.2, -6.6, info["terrain_z"](-17.2, -6.6) + 1.55),
+        target_fn=lambda u, f: (-17.2, -0.35, info["terrain_z"](mx, my) + 1.05),
+        lens_fn=lambda u, f: 28.0,
     )
     return {"scene": scene, "info": info}
 
 
 def build_SH17(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, _, cam = _setup_missouri_shot(
-        samples, scale_pct, mode="afternoon", lens=28.0,
+        samples, scale_pct, mode="afternoon", lens=30.0,
         heroes=[
             ("lorz", {"override": {"pose": "cocky_wave", "headgear": "goggles_cap", "expr": "smug_grin"}, "name_prefix": "Lorz17_"}),
             ("taunyane", {"override": {"pose": "fatigued_slump", "expr": "tired_pant"}, "name_prefix": "OtherRun17_"}),
         ],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False)
     _animate_car_along_x(info, lambda u, f: lerp(-2.0, 12.0, u), f0, f1, hide_dust=False)
 
     car_root = info["dynamic_pivots"]["touring_car"]
@@ -796,83 +897,95 @@ def build_SH17(scene_unused, f0, f1, samples=16, scale_pct=100):
     lorz["root"].matrix_parent_inverse = Matrix.Identity(4)
     animate_character_travel(
         lorz, f0, f1,
-        pos_fn=lambda u, f: (-0.84, 0.22),
-        yaw_fn=lambda u, f: math.radians(82.0),
+        pos_fn=lambda u, f: (-0.84, 0.16),
+        yaw_fn=lambda u, f: math.radians(+16.0),
         mode="seated_wave", terrain_z_fn=lambda x, y: 0.40,
     )
     animate_character_travel(
         heroes["taunyane"], f0, f1,
-        pos_fn=lambda u, f: (lerp(1.0, 3.2, u), 2.15),
+        pos_fn=lambda u, f: (lerp(2.6, 4.8, u), 2.25),
         yaw_fn=lambda u, f: math.radians(90.0),
         mode="walk", terrain_z_fn=info["terrain_z"],
     )
 
-    # Elevated side-rear quarter tracking shot putting waving Lorz center-left without driver blocking!
+    # Broadside-south tracking shot putting Lorz's smug grin, goggles, & wave completely unobstructed on the LEFT while driver sits RIGHT!
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (lerp(-2.0, 12.0, u) - 2.6, -4.1, info["terrain_z"](lerp(-2.0, 12.0, u), -1.35) + 2.05),
-        target_fn=lambda u, f: (lerp(-2.0, 12.0, u) - 0.35, -0.75, info["terrain_z"](lerp(-2.0, 12.0, u), -1.35) + 1.25),
-        lens_fn=lambda u, f: 28.0,
+        loc_fn=lambda u, f: (lerp(-2.0, 12.0, u) - 0.6, -5.2, info["terrain_z"](lerp(-2.0, 12.0, u), -1.35) + 1.95),
+        target_fn=lambda u, f: (lerp(-2.0, 12.0, u) - 0.2, -1.25, info["terrain_z"](lerp(-2.0, 12.0, u), -1.35) + 1.15),
+        lens_fn=lambda u, f: 30.0,
     )
     return {"scene": scene, "info": info}
 
 
 def build_SH18_A(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, _, cam = _setup_missouri_shot(
-        samples, scale_pct, mode="afternoon", lens=35.0,
+        samples, scale_pct, mode="afternoon", lens=24.0,
         heroes=[("lorz", {"override": {"pose": "cocky_wave", "headgear": "goggles_cap", "expr": "panicked_wide"}, "name_prefix": "Lorz18A_"})],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
-    # Car sputters to a halt + giant billowing radiator steam!
-    _animate_car_along_x(info, lambda u, f: lerp(4.0, 6.2, ease_out_expo(u)), f0, f1, hide_dust=True)
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False, animate_steam=True)
+    # Car sputters to a halt on left + billowing radiator steam!
+    _animate_car_along_x(info, lambda u, f: lerp(4.2, 5.0, ease_out_expo(u)), f0, f1, hide_dust=True, hide_steam=False)
     steam = info["dynamic_pivots"]["car_steam"]
     for f in range(f0, f1):
         u = (f - f0) / max(1.0, float(f1 - f0 - 1))
-        steam.scale = (1.6 + 2.0 * u, 1.6 + 2.0 * u, 1.8 + 2.8 * u)
+        steam.scale = (1.1 + 0.5 * u, 1.1 + 0.5 * u, 1.2 + 0.9 * u)
         steam.keyframe_insert("scale", frame=f)
 
+    # Lorz hops out cleanly on camera-facing south foreground & jogs across center-right!
     animate_character_travel(
         heroes["lorz"], f0, f1,
-        pos_fn=lambda u, f: (lerp(5.2, 8.2, ease_out_cubic(clamp01((u - 0.25) / 0.75))), 0.25),
-        yaw_fn=lambda u, f: math.radians(90.0),
+        pos_fn=lambda u, f: (
+            lerp(5.4, 8.2, ease_out_cubic(clamp01((u - 0.18) / 0.82))),
+            lerp(-2.15, -1.65, clamp01((u - 0.18) / 0.60)),
+        ),
+        yaw_fn=lambda u, f: math.radians(78.0),
         mode="jog", terrain_z_fn=info["terrain_z"],
     )
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (9.2, -5.2, info["terrain_z"](9.2, -5.2) + 1.65),
-        target_fn=lambda u, f: (6.2, -0.8, info["terrain_z"](6.2, -0.8) + 1.35),
-        lens_fn=lambda u, f: 35.0,
+        loc_fn=lambda u, f: (6.4, -7.8, info["terrain_z"](6.4, -7.8) + 1.65),
+        target_fn=lambda u, f: (6.4, -1.35, info["terrain_z"](6.4, -1.35) + 1.10),
+        lens_fn=lambda u, f: 24.0,
     )
     return {"scene": scene, "info": info}
 
 
 def build_SH18_B(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, _, cam = _setup_francis_shot(
-        samples, scale_pct, mode="afternoon", lens=35.0,
+        samples, scale_pct, mode="afternoon", lens=32.0,
         heroes=[
             ("lorz", {"override": {"pose": "cocky_wave", "expr": "smug_grin"}, "name_prefix": "Lorz18B_"}),
-            ("alice_roosevelt", {"override": {"pose": "hold_item", "handprop": "gold_medal", "expr": "calm_kind"}, "name_prefix": "Alice18B_"}),
+            ("alice_roosevelt", {"override": {"pose": "hold_item", "handprop": "none", "expr": "calm_kind"}, "name_prefix": "Alice18B_"}),
         ],
     )
     animate_env_living_motion(info, f0, f1, "francis", ferris_deg_per_s=9.0)
-    # Alice standing on stadium side of podium holding gold medal out toward Lorz!
+    # Move press tripod camera aside so its brass lens NEVER occludes podium / Alice / gold medal!
+    press_cam = bpy.data.objects.get("FF_PressCamera_1904")
+    if press_cam is not None:
+        press_cam.location = (3.8, -2.5, 0.0)
+
+    # Alice holds gleaming oversized Olympic Gold Medal cleanly toward jogging Lorz!
     animate_character_travel(
         heroes["alice_roosevelt"], f0, f1,
-        pos_fn=lambda u, f: (8.3, 2.35),
-        yaw_fn=lambda u, f: math.radians(-58.0),
+        pos_fn=lambda u, f: (8.1, 2.15),
+        yaw_fn=lambda u, f: math.radians(-38.0),
         mode="idle", terrain_z_fn=info["terrain_z"],
     )
+    medal = build_gold_medal_3d(cols["Col_Limbs_And_Props"], loc=(7.88, 1.82, 1.12), scale=1.55)
+    medal.rotation_euler = (0.0, 0.0, math.radians(-28.0))
+
     animate_character_travel(
         heroes["lorz"], f0, f1,
-        pos_fn=lambda u, f: (lerp(3.2, 6.8, ease_out_expo(u)), lerp(0.5, 2.1, ease_out_expo(u))),
-        yaw_fn=lambda u, f: math.radians(25.0),
+        pos_fn=lambda u, f: (lerp(4.6, 6.9, ease_out_expo(u)), lerp(1.6, 2.05, ease_out_expo(u))),
+        yaw_fn=lambda u, f: math.radians(48.0),
         mode="jog", terrain_z_fn=info["terrain_z"],
     )
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (5.8, -3.2, 1.45),
-        target_fn=lambda u, f: (7.3, 2.1, 1.30),
-        lens_fn=lambda u, f: lerp(35.0, 44.0, ease_out_expo(u)),
+        loc_fn=lambda u, f: (6.8, -1.75, 1.48),
+        target_fn=lambda u, f: (7.4, 2.25, 1.32),
+        lens_fn=lambda u, f: lerp(32.0, 38.0, ease_out_expo(u)),
     )
     return {"scene": scene, "info": info}
 
@@ -921,9 +1034,8 @@ def build_SH20(scene_unused, f0, f1, samples=16, scale_pct=100):
             ("trainer", {"override": {"pose": "hold_item", "handprop": "brandy_bottle", "expr": "serious"}, "name_prefix": "TrnR20_"}),
         ],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
-    info["dynamic_pivots"]["touring_car"].location = (-400.0, 0.0, -40.0)
-    info["dynamic_pivots"]["touring_car"].keyframe_insert("location", frame=f0)
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False)
+    _hide_car_and_dust(info, f0)
 
     hx_fn = lambda u, f: lerp(8.0, 10.8, u)
     animate_character_travel(heroes["hicks"], f0, f1, pos_fn=lambda u, f: (hx_fn(u, f), 1.25), yaw_fn=lambda u, f: math.radians(82.0), mode="walk", terrain_z_fn=info["terrain_z"])
@@ -941,66 +1053,102 @@ def build_SH20(scene_unused, f0, f1, samples=16, scale_pct=100):
 
 
 def build_SH21(scene_unused, f0, f1, samples=16, scale_pct=100):
-    sh = SHOT_BY_ID["SH21"]
     scene, cols, info, heroes, _, cam = _setup_missouri_shot(
-        samples, scale_pct, mode="dramatic_dust", lens=85.0, use_dof=True, fstop=2.8,
+        samples, scale_pct, mode="dramatic_dust", lens=54.0, use_dof=False,
         heroes=[
-            ("hicks", {"override": {"pose": "fatigued_slump", "expr": "shocked_eyes"}, "name_prefix": "Hicks21_"}),
-            ("trainer", {"override": {"pose": "hold_item", "handprop": "strychnine_vial", "expr": "serious"}, "name_prefix": "Trn21_"}),
+            ("hicks", {"override": {"pose": "hold_item", "expr": "shocked_eyes"}, "name_prefix": "Hicks21_"}),
+            ("trainer", {"override": {"pose": "hold_item", "handprop": "none", "expr": "serious"}, "name_prefix": "Trn21_"}),
         ],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
-    info["dynamic_pivots"]["touring_car"].location = (-400.0, 0.0, -40.0)
-    info["dynamic_pivots"]["touring_car"].keyframe_insert("location", frame=f0)
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False)
+    _hide_car_and_dust(info, f0)
 
-    bx, by = 10.5, 1.35
+    bx, by = 10.6, 1.35
     bz = info["terrain_z"](bx, by)
-    animate_character_travel(heroes["hicks"], f0, f1, pos_fn=lambda u, f: (bx, by), yaw_fn=lambda u, f: math.radians(15.0), mode="idle", terrain_z_fn=info["terrain_z"], talk_text=sh["vo_text"])
-    animate_character_travel(heroes["trainer"], f0, f1, pos_fn=lambda u, f: (bx - 0.85, by + 0.10), yaw_fn=lambda u, f: math.radians(-28.0), mode="idle", terrain_z_fn=info["terrain_z"])
+    # Hicks cleanly right-of-center with continuous open vowel gulping; Trainer to his LEFT so Trainer NEVER blocks!
+    animate_character_travel(heroes["hicks"], f0, f1, pos_fn=lambda u, f: (bx, by), yaw_fn=lambda u, f: math.radians(10.0), mode="idle", terrain_z_fn=info["terrain_z"], talk_text="AAH OOH AAH OOH GULP AAH OOH AAH!")
+    animate_character_travel(heroes["trainer"], f0, f1, pos_fn=lambda u, f: (bx - 0.85, by + 0.05), yaw_fn=lambda u, f: math.radians(-52.0), mode="idle", terrain_z_fn=info["terrain_z"])
 
-    # 3 distinct macro props staged cleanly at distinct X slots without lens collision!
-    cup = build_water_cup_3d(cols["Col_Limbs_And_Props"], loc=(bx - 0.55, by - 0.72, bz + 1.12))
-    stry = build_strychnine_hero_bottle_3d(cols["Col_Limbs_And_Props"], loc=(bx + 0.24, by - 0.78, bz + 1.28), scale=0.62)
-    spoon = build_raw_egg_spoon_3d(cols["Col_Limbs_And_Props"], loc=(bx + 0.04, by - 0.80, bz + 1.06))
-    brandy = build_brandy_hero_bottle_3d(cols["Col_Limbs_And_Props"], loc=(bx + 0.34, by - 0.75, bz + 1.18), scale=1.05)
+    # Clean, unobstructed foreground props per beat (inactive props hide away cleanly at scale 0.001)
+    cup = build_water_cup_3d(cols["Col_Limbs_And_Props"], loc=(bx - 0.24, by - 0.22, bz + 1.15))
+    water_fx = build_liquid_stream_3d(cols["Col_Limbs_And_Props"], "SH21_WaterSplash", "#66C8FF", loc=(bx - 0.26, by - 0.22, bz + 1.15), length=0.18)
+    stry = build_strychnine_hero_bottle_3d(cols["Col_Limbs_And_Props"], loc=(bx - 0.22, by - 0.28, bz + 1.38), scale=0.68)
+    stry_fx = build_liquid_stream_3d(cols["Col_Limbs_And_Props"], "SH21_StryDrops", "#39D353", loc=(bx - 0.14, by - 0.25, bz + 1.28), length=0.16)
+    spoon = build_raw_egg_spoon_3d(cols["Col_Limbs_And_Props"], loc=(bx - 0.12, by - 0.24, bz + 1.12))
+    brandy = build_brandy_hero_bottle_3d(cols["Col_Limbs_And_Props"], loc=(bx - 0.36, by - 0.33, bz + 1.32), scale=1.08)
+    brandy_fx = build_liquid_stream_3d(cols["Col_Limbs_And_Props"], "SH21_BrandyPour", "#D97C1C", loc=(bx - 0.13, by - 0.33, bz + 1.40), length=0.20)
 
     for f in range(f0, f1):
         u = (f - f0) / max(1.0, float(f1 - f0 - 1))
-        # Beat 1 (0..0.33): Water cup slapped away!
-        slap = ease_out_expo(clamp01((u - 0.14) / 0.16))
-        cup.location = (bx - 0.55 - 0.65 * slap, by - 0.72 - 0.4 * slap, bz + 1.12 - 0.35 * slap)
-        cup.rotation_euler = (slap * 1.8, slap * 2.2, 0.0)
-        cup.keyframe_insert("location", frame=f); cup.keyframe_insert("rotation_euler", frame=f)
-        # Beat 2 (0.33..0.67): Strychnine bottle tips sideways cleanly (skull label always facing camera)
-        pour = math.sin(clamp01((u - 0.36) / 0.28) * math.pi)
-        stry["root"].rotation_euler = (0.0, math.radians(38.0 * pour), 0.0)
-        stry["root"].keyframe_insert("rotation_euler", frame=f)
-        # Beat 3 (0.67..1.0): French Brandy tips directly into Hicks' startled mouth!
-        tip = clamp01((u - 0.68) / 0.25)
-        brandy.location = (lerp(bx + 0.34, bx + 0.05, tip), lerp(by - 0.75, by - 0.28, tip), bz + lerp(1.18, 1.36, tip))
-        brandy.rotation_euler = (math.radians(-68.0 * tip), 0.0, 0.0)
-        brandy.keyframe_insert("location", frame=f); brandy.keyframe_insert("rotation_euler", frame=f)
+        # Beat 1 (0..0.333): Water cup held up, then slapped flying left with blue splash droplets!
+        if u < 0.333:
+            slap = ease_out_expo(clamp01((u - 0.14) / 0.18))
+            cup.scale = (1.15, 1.15, 1.15)
+            cup.location = (bx - 0.24 - 0.72 * slap, by - 0.22 - 0.25 * slap, bz + 1.15 - 0.28 * slap)
+            cup.rotation_euler = (slap * 1.9, slap * 2.4, 0.0)
+            sp_s = 1.0 if u >= 0.14 else 0.001
+            water_fx["root"].scale = (sp_s, sp_s, sp_s)
+            water_fx["root"].location = (bx - 0.26 - 0.45 * slap, by - 0.24, bz + 1.18 + 0.12 * math.sin(slap * math.pi))
+        else:
+            cup.scale = (0.001, 0.001, 0.001)
+            water_fx["root"].scale = (0.001, 0.001, 0.001)
+        cup.keyframe_insert("location", frame=f); cup.keyframe_insert("rotation_euler", frame=f); cup.keyframe_insert("scale", frame=f)
+        water_fx["root"].keyframe_insert("location", frame=f); water_fx["root"].keyframe_insert("scale", frame=f)
 
-    # 3x 24-frame snappy macro crash-zoom beats!
+        # Beat 2 (0.333..0.667): Skull Strychnine bottle pours emerald drops onto raw egg spoon rising to Hicks!
+        if 0.333 <= u < 0.667:
+            bu = (u - 0.333) / 0.334
+            pour = math.sin(bu * math.pi)
+            stry["root"].scale = (0.68, 0.68, 0.68)
+            stry["root"].location = (bx - 0.24, by - 0.26, bz + 1.38)
+            stry["root"].rotation_euler = (0.0, math.radians(48.0 * pour), 0.0)
+            stry_fx["root"].scale = (0.85 * pour + 0.15, 0.85 * pour + 0.15, 0.85 * pour + 0.15)
+            stry_fx["root"].location = (bx - 0.14, by - 0.24, bz + 1.28)
+            spoon.scale = (1.25, 1.25, 1.25)
+            spoon.location = (bx - 0.12 + 0.10 * max(0.0, bu - 0.45), by - 0.24 + 0.08 * max(0.0, bu - 0.45), bz + 1.12 + 0.10 * max(0.0, bu - 0.45))
+        else:
+            stry["root"].scale = (0.001, 0.001, 0.001)
+            stry_fx["root"].scale = (0.001, 0.001, 0.001)
+            spoon.scale = (0.001, 0.001, 0.001)
+        stry["root"].keyframe_insert("location", frame=f); stry["root"].keyframe_insert("rotation_euler", frame=f); stry["root"].keyframe_insert("scale", frame=f)
+        stry_fx["root"].keyframe_insert("location", frame=f); stry_fx["root"].keyframe_insert("scale", frame=f)
+        spoon.keyframe_insert("location", frame=f); spoon.keyframe_insert("scale", frame=f)
+
+        # Beat 3 (0.667..1.0): French Brandy bottle stays cleanly left of Hicks' eye & pours angled amber stream directly into open mouth!
+        if u >= 0.667:
+            bu = (u - 0.667) / 0.333
+            tip = clamp01(bu / 0.38)
+            brandy.scale = (1.08, 1.08, 1.08)
+            brandy.location = (lerp(bx - 0.42, bx - 0.36, tip), by - 0.33, bz + lerp(1.26, 1.32, tip))
+            brandy.rotation_euler = (0.0, math.radians(72.0 * tip), 0.0)
+            ps = max(0.001, tip * (0.95 + 0.18 * math.sin(f * 1.4)))
+            brandy_fx["root"].scale = (ps, ps, ps)
+            brandy_fx["root"].location = (bx - 0.13, by - 0.33, bz + 1.40)
+            brandy_fx["root"].rotation_euler = (0.0, math.radians(-68.0), 0.0)
+        else:
+            brandy.scale = (0.001, 0.001, 0.001)
+            brandy_fx["root"].scale = (0.001, 0.001, 0.001)
+        brandy.keyframe_insert("location", frame=f); brandy.keyframe_insert("rotation_euler", frame=f); brandy.keyframe_insert("scale", frame=f)
+        brandy_fx["root"].keyframe_insert("location", frame=f); brandy_fx["root"].keyframe_insert("rotation_euler", frame=f); brandy_fx["root"].keyframe_insert("scale", frame=f)
+
     def _loc_21(u, f):
         if u < 0.333:
-            return (bx - 0.52, by - 2.35, bz + 1.18)
+            return (bx - 0.22, by - 2.65, bz + 1.24)
         if u < 0.667:
-            return (bx + 0.06, by - 2.70, bz + 1.24)
-        return (bx + 0.12, by - 2.25, bz + 1.35)
+            return (bx - 0.10, by - 2.40, bz + 1.26)
+        return (bx - 0.06, by - 2.25, bz + 1.32)
 
     def _tgt_21(u, f):
         if u < 0.333:
-            return (bx - 0.55, by - 0.72, bz + 1.12)
+            return (bx - 0.24, by - 0.18, bz + 1.16)
         if u < 0.667:
-            return (bx + 0.06, by - 0.76, bz + 1.22)
-        return (bx + 0.02, by - 0.15, bz + 1.30)
+            return (bx - 0.14, by - 0.20, bz + 1.22)
+        return (bx - 0.02, by - 0.10, bz + 1.24)
 
     animate_camera_path(
         scene, cam, f0, f1,
         loc_fn=_loc_21, target_fn=_tgt_21,
-        lens_fn=lambda u, f: lerp(56.0, 68.0, ((u * 3.0) % 1.0)),
-        focus_fn=lambda u, f: 1.95,
+        lens_fn=lambda u, f: lerp(50.0, 58.0, ((u * 3.0) % 1.0)),
     )
     return {"scene": scene, "info": info}
 
@@ -1011,42 +1159,43 @@ def build_SH22(scene_unused, f0, f1, samples=16, scale_pct=100):
         samples, scale_pct, mode="dramatic_dust", lens=24.0,
         heroes=[("hicks_ghost", {"override": {"pose": "robotic_stiff", "expr": "ghost_dazed"}, "name_prefix": "Hicks22_"})],
     )
-    animate_env_living_motion(info, f0, f1, "missouri")
-    info["dynamic_pivots"]["touring_car"].location = (-400.0, 0.0, -40.0)
-    info["dynamic_pivots"]["touring_car"].keyframe_insert("location", frame=f0)
+    animate_env_living_motion(info, f0, f1, "missouri", animate_dust=False)
+    _hide_car_and_dust(info, f0)
 
     hx, hy = 8.0, 0.4
     hz = info["terrain_z"](hx, hy)
-    build_hallucination_finish_arch_3d(cols["Col_Limbs_And_Props"], loc=(hx + 16.0, hy + 2.0, info["terrain_z"](hx + 16.0, hy + 2.0) + 0.8))
+    # Place radiant golden "FINISH" mirage arch along exact camera->Hicks sightline (+0.82, +0.56) facing camera!
+    arch_x, arch_y = hx + 11.5, hy + 7.8
+    arch_z = info["terrain_z"](arch_x, arch_y) + 1.0
+    build_hallucination_finish_arch_3d(cols["Col_Limbs_And_Props"], loc=(arch_x, arch_y, arch_z), scale=1.35, rot_z=math.radians(-55.7))
 
-    # Hicks stumbles 3/4 toward front-left camera showing dazed ghost-gray face while FINISH mirage rises behind him!
     animate_character_travel(
         heroes["hicks_ghost"], f0, f1,
-        pos_fn=lambda u, f: (hx - u * 0.9, hy),
-        yaw_fn=lambda u, f: math.radians(-58.0),
+        pos_fn=lambda u, f: (hx - u * 0.6, hy),
+        yaw_fn=lambda u, f: math.radians(-42.0),
         mode="robotic", terrain_z_fn=info["terrain_z"], talk_text=sh["vo_text"],
     )
 
-    # True Hitchcock Vertigo Dolly Zoom! Distance & lens scale proportionally keeping Hicks framed cleanly
+    # True Hitchcock Vertigo Dolly Zoom keeping Hicks framed while radiant FINISH mirage swells behind!
     def _dolly_loc(u, f):
         k = ease_in_out_cubic(u)
-        d = lerp(2.5, 5.8, k)
-        cx = (hx - u * 0.9) - d * 0.82
+        d = lerp(2.8, 6.4, k)
+        cx = (hx - u * 0.6) - d * 0.82
         cy = hy - d * 0.56
         return (cx, cy, info["terrain_z"](cx, cy) + 1.30)
 
     animate_camera_path(
         scene, cam, f0, f1,
         loc_fn=_dolly_loc,
-        target_fn=lambda u, f: (hx - u * 0.9 + 1.8 * u, hy + 0.3, hz + 1.28),
-        lens_fn=lambda u, f: 24.0 * lerp(1.0, 5.8 / 2.5, ease_in_out_cubic(u)),
+        target_fn=lambda u, f: (hx - u * 0.6 + 0.5 * u, hy + 0.25, hz + 1.38 + 0.55 * u),
+        lens_fn=lambda u, f: 24.0 * lerp(1.0, 54.0 / 24.0, ease_in_out_cubic(u)),
     )
     return {"scene": scene, "info": info}
 
 
 def build_SH23(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, _, cam = _setup_francis_shot(
-        samples, scale_pct, mode="afternoon", lens=35.0,
+        samples, scale_pct, mode="afternoon", lens=34.0,
         heroes=[
             ("hicks_ghost", {"override": {"pose": "robotic_stiff", "expr": "ghost_dazed"}, "name_prefix": "Hicks23_"}),
             ("trainer", {"override": {"pose": "hold_item", "expr": "determined"}, "name_prefix": "Lucas23_"}),
@@ -1059,33 +1208,33 @@ def build_SH23(scene_unused, f0, f1, samples=16, scale_pct=100):
     tr_back = heroes["trainer_2"]
 
     hx_fn = lambda u, f: lerp(0.5, 4.9, ease_in_out_cubic(u))
-    # Hicks hoisted +14cm ABOVE track while feet rapidly shuffle in mid-air!
+    # Hicks hoisted +22cm ABOVE track while feet frantically shuffle in mid-air!
     animate_character_travel(
         heroes["hicks_ghost"], f0, f1,
         pos_fn=lambda u, f: (hx_fn(u, f), 0.0),
         yaw_fn=lambda u, f: math.radians(90.0),
         mode="midair_shuffle", terrain_z_fn=info["terrain_z"],
     )
-    # Stagger both Trainers slightly behind Hicks (hx - 0.48) so Hicks' 14cm hovering feet are 100% unobstructed!
+    # Stagger both Trainers cleanly BEHIND Hicks in X & Y so Hicks' hovering shoes & track shadow are 100% unobstructed!
     animate_character_travel(
         heroes["trainer"], f0, f1,
-        pos_fn=lambda u, f: (hx_fn(u, f) - 0.48, -0.54),
+        pos_fn=lambda u, f: (hx_fn(u, f) - 0.18, +0.56),
         yaw_fn=lambda u, f: math.radians(84.0),
         mode="walk", terrain_z_fn=info["terrain_z"],
     )
     animate_character_travel(
         tr_back, f0, f1,
-        pos_fn=lambda u, f: (hx_fn(u, f) - 0.48, +0.54),
+        pos_fn=lambda u, f: (hx_fn(u, f) - 0.76, -0.36),
         yaw_fn=lambda u, f: math.radians(96.0),
         mode="walk", terrain_z_fn=info["terrain_z"], phase_offset=0.45,
     )
 
-    # 35 mm Low front-diagonal ground-level tracking shot highlighting the daylight gap under Hicks' mid-air shoes!
+    # 34 mm Low front-3/4 tracking shot showcasing clear daylight gap & shadow under Hicks' hovering shoes!
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (hx_fn(u, f) + 2.15, -2.55, 0.34),
-        target_fn=lambda u, f: (hx_fn(u, f) - 0.05, 0.0, 0.58),
-        lens_fn=lambda u, f: 35.0,
+        loc_fn=lambda u, f: (hx_fn(u, f) + 2.35, -2.30, 0.36),
+        target_fn=lambda u, f: (hx_fn(u, f) - 0.05, 0.05, 0.66),
+        lens_fn=lambda u, f: 34.0,
     )
     return {"scene": scene, "info": info}
 
@@ -1095,7 +1244,7 @@ def build_SH23(scene_unused, f0, f1, samples=16, scale_pct=100):
 # ====================================================================
 def build_SH24(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, _, cam = _setup_francis_shot(
-        samples, scale_pct, mode="afternoon", lens=28.0,
+        samples, scale_pct, mode="afternoon", lens=30.0,
         heroes=[
             ("hicks_ghost", {"override": {"pose": "fatigued_slump", "expr": "ghost_dazed"}, "name_prefix": "Hicks24_"}),
             ("doctor", {"override": {"pose": "hold_item", "handprop": "medical_bag", "expr": "worried"}, "name_prefix": "DocA24_"}),
@@ -1123,46 +1272,46 @@ def build_SH24(scene_unused, f0, f1, samples=16, scale_pct=100):
             mode="med_rush", terrain_z_fn=info["terrain_z"],
         )
 
-    medal = build_gold_medal_3d(cols["Col_Limbs_And_Props"], loc=(hx, hy, 2.2), scale=2.2)
+    medal = build_gold_medal_3d(cols["Col_Limbs_And_Props"], loc=(hx, hy, 2.2), scale=2.6)
     for f in range(f0, f1):
         u = clamp01((f - f0) / max(1.0, float(f1 - f0 - 1)) / 0.72)
-        medal.location = (hx, hy, lerp(2.2, 0.32, ease_in_out_cubic(u)))
-        medal.rotation_euler = (math.radians(-78.0), 0.0, u * 0.4)
+        medal.location = (hx, hy, lerp(2.2, 0.36, ease_in_out_cubic(u)))
+        medal.rotation_euler = (math.radians(-42.0), 0.0, u * 0.4)
         medal.keyframe_insert("location", frame=f); medal.keyframe_insert("rotation_euler", frame=f)
 
-    # Overhead crane looking down on Hicks + 4 swarming doctors + descending gold medal
+    # 48-degree high-angle front crane so Hicks, 4 worried doctors' faces/coats, & gleaming gold medal all read clearly!
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (hx, hy - 1.8 - 1.2 * u, lerp(3.4, 7.2, ease_in_out_expo(u))),
-        target_fn=lambda u, f: (hx, hy, 0.25),
-        lens_fn=lambda u, f: 28.0,
+        loc_fn=lambda u, f: (hx, hy - lerp(3.4, 5.2, ease_in_out_expo(u)), lerp(2.2, 4.2, ease_in_out_expo(u))),
+        target_fn=lambda u, f: (hx, hy, 0.48),
+        lens_fn=lambda u, f: 30.0,
     )
     return {"scene": scene, "info": info}
 
 
 def build_SH25(scene_unused, f0, f1, samples=16, scale_pct=100):
     scene, cols, info, heroes, _, cam = _setup_francis_shot(
-        samples, scale_pct, mode="afternoon", lens=50.0,
+        samples, scale_pct, mode="afternoon", lens=38.0,
         heroes=[("sullivan", {"override": {"pose": "official_inspect", "expr": "deadpan"}, "name_prefix": "Sully25_"})],
     )
     animate_env_living_motion(info, f0, f1, "francis", ferris_deg_per_s=9.0)
-    # Place scoreboard upfront facing camera cleanly & slam it in via Dynamic Reveal (drop_lock)!
+    # Slam scoreboard in cleanly inside camera frame so "MARATHON / 3:28:53 / SLOWEST GOLD" is 100% uncropped from f1!
     sb = bpy.data.objects.get("FF_Scoreboard_1904")
     if sb:
-        animate_dynamic_reveal(sb, f0 + 4, 14, mode="drop_lock", start_offset=(0.0, 0.0, 5.2), final_loc=(12.2, 4.35, 0.0))
+        animate_dynamic_reveal(sb, f0 + 2, 10, mode="drop_lock", start_offset=(0.0, 0.0, 2.8), final_loc=(12.2, 4.35, 0.0))
 
     animate_character_travel(
         heroes["sullivan"], f0, f1,
-        pos_fn=lambda u, f: (9.6, 3.6),
+        pos_fn=lambda u, f: (10.0, 3.85),
         yaw_fn=lambda u, f: math.radians(-12.0),
         mode="idle", terrain_z_fn=info["terrain_z"],
     )
 
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (11.6 + 0.07 * math.sin(f * 2.5) * max(0.0, 1.0 - abs(u - 0.30) * 6.0), -0.6, 2.15 + 0.09 * math.cos(f * 2.7) * max(0.0, 1.0 - abs(u - 0.30) * 6.0)),
-        target_fn=lambda u, f: (12.0, 4.35, 2.35),
-        lens_fn=lambda u, f: lerp(48.0, 40.0, ease_out_expo(clamp01((u - 0.45) / 0.55))),
+        loc_fn=lambda u, f: (11.2 + 0.07 * math.sin(f * 2.5) * max(0.0, 1.0 - abs(u - 0.30) * 6.0), -1.6, 2.05 + 0.09 * math.cos(f * 2.7) * max(0.0, 1.0 - abs(u - 0.30) * 6.0)),
+        target_fn=lambda u, f: (11.6, 4.35, 2.25),
+        lens_fn=lambda u, f: lerp(38.0, 34.0, ease_out_expo(clamp01((u - 0.40) / 0.60))),
     )
     return {"scene": scene, "info": info}
 
@@ -1180,11 +1329,11 @@ def build_SH26(scene_unused, f0, f1, samples=16, scale_pct=100):
     )
     animate_env_living_motion(info, f0, f1, "francis", ferris_deg_per_s=12.0)
     lineup = [
-        ("carvajal", 1.5, 0.2, "cheer"),
-        ("taunyane", 3.4, -0.3, "idle"),
-        ("hicks_ghost", 5.2, 0.1, "robotic"),
-        ("alice_roosevelt", 7.4, 2.2, "cheer"),
-        ("sullivan", 9.6, 2.0, "idle"),
+        ("carvajal", 2.8, 0.4, "cheer"),
+        ("taunyane", 4.1, -0.1, "idle"),
+        ("hicks_ghost", 5.4, 0.3, "robotic"),
+        ("alice_roosevelt", 6.7, 1.4, "cheer"),
+        ("sullivan", 8.0, 1.3, "idle"),
     ]
     for k, lx, ly, md in lineup:
         animate_character_travel(
@@ -1194,11 +1343,11 @@ def build_SH26(scene_unused, f0, f1, samples=16, scale_pct=100):
             mode=md, terrain_z_fn=info["terrain_z"], phase_offset=lx * 0.2,
         )
 
-    # Grand sweeping sunset crane pull-back revealing full Francis Field, Ivory City & Ferris Wheel!
+    # Moderate sunset crane pull-back keeping all 5 heroes clear beneath the golden sunset Ferris Wheel & Ivory City!
     animate_camera_path(
         scene, cam, f0, f1,
-        loc_fn=lambda u, f: (lerp(3.5, -14.0, ease_in_out_expo(clamp01(u / 0.85))), lerp(-6.8, -22.5, ease_in_out_expo(clamp01(u / 0.85))), lerp(1.6, 6.2, ease_in_out_expo(clamp01(u / 0.85)))),
-        target_fn=lambda u, f: (lerp(4.8, 7.5, ease_in_out_expo(clamp01(u / 0.85))), lerp(2.0, 32.0, ease_in_out_expo(clamp01(u / 0.85))), lerp(1.5, 13.5, ease_in_out_expo(clamp01(u / 0.85)))),
+        loc_fn=lambda u, f: (lerp(5.4, 2.0, ease_in_out_expo(clamp01(u / 0.85))), lerp(-6.6, -13.5, ease_in_out_expo(clamp01(u / 0.85))), lerp(1.55, 4.2, ease_in_out_expo(clamp01(u / 0.85)))),
+        target_fn=lambda u, f: (lerp(5.4, 6.2, ease_in_out_expo(clamp01(u / 0.85))), lerp(1.2, 16.0, ease_in_out_expo(clamp01(u / 0.85))), lerp(1.35, 6.8, ease_in_out_expo(clamp01(u / 0.85)))),
         lens_fn=lambda u, f: 24.0,
     )
     return {"scene": scene, "info": info}

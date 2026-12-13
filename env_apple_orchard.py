@@ -30,14 +30,17 @@ from env_common import (
     add_god_ray_beam,
     add_sphere,
     add_text_3d,
+    add_torus,
     build_oak_barrel,
     build_stylized_tree,
     build_wood_crate,
     create_grass_tuft_prototype,
     create_rock_prototype,
     ensure_env_hierarchy,
+    make_brass_mat,
     make_card_mat,
     make_foliage_mat,
+    make_ink_outline_mat,
     make_painted_coach_mat,
     make_painterly_sky_world,
     make_pbr_colorful_mat,
@@ -132,7 +135,7 @@ def _build_orchard_terrain(subs, mats):
 
 
 def _build_wild_dog_25d(name, col, mats, loc, rot_z=0.0, scale=1.0, parent=None):
-    """Anjing liar 2.5D siluet hitam berlempeng tipis + telinga lancip + taring putih tajam."""
+    """Anjing liar 3D Colorful Cartoon ber-outline tinta + rahang, ekor, & 4 kaki ber-pivot."""
     piv = bpy.data.objects.new(name, None)
     piv.location = loc
     piv.rotation_euler = (0.0, 0.0, float(rot_z))
@@ -141,21 +144,72 @@ def _build_wild_dog_25d(name, col, mats, loc, rot_z=0.0, scale=1.0, parent=None)
         piv.parent = parent
     move_to_col(piv, col)
 
-    # Tinggi total ~0.65 m (sesuai tabel roster karakter sekunder brief!)
-    add_box(name + "_Body", mats["dog_black"], col, (0.0, 0.0, 0.36), rot=(0, -0.10, 0), size=(0.66, 0.06, 0.24), bevel=0.02, parent=piv)
-    add_box(name + "_Neck", mats["dog_black"], col, (0.28, 0.0, 0.48), rot=(0, 0.45, 0), size=(0.18, 0.055, 0.20), bevel=0.015, parent=piv)
-    add_box(name + "_Head", mats["dog_black"], col, (0.38, 0.0, 0.56), size=(0.24, 0.065, 0.16), bevel=0.02, parent=piv)
-    add_box(name + "_Snout", mats["dog_black"], col, (0.52, 0.0, 0.53), size=(0.14, 0.05, 0.09), bevel=0.01, parent=piv)
-    # Pointed ears
-    add_cone(name + "_Ear1", mats["dog_black"], col, (0.32, -0.02, 0.67), r1=0.04, r2=0.004, d=0.12, seg=6, parent=piv)
-    add_cone(name + "_Ear2", mats["dog_black"], col, (0.36, 0.02, 0.68), r1=0.04, r2=0.004, d=0.12, seg=6, parent=piv)
-    # White fangs & glowing amber eye
-    add_box(name + "_Teeth", mats["teeth_white"], col, (0.52, -0.032, 0.50), size=(0.09, 0.014, 0.032), bevel=0.0, parent=piv)
-    add_sphere(name + "_Eye", mats["eye_yellow"], col, (0.42, -0.036, 0.58), r=0.018, seg=8, rings=6, parent=piv)
-    # Dynamic chasing legs & tail
-    for ltag, lx, ang in [("FL", 0.24, -0.55), ("FR", 0.16, 0.35), ("RL", -0.22, 0.62), ("RR", -0.28, -0.25)]:
-        add_box(f"{name}_{ltag}", mats["dog_black"], col, (lx, 0.0, 0.18), rot=(0, ang, 0), size=(0.055, 0.045, 0.30), bevel=0.008, parent=piv)
-    add_box(name + "_Tail", mats["dog_black"], col, (-0.38, 0.0, 0.44), rot=(0, -0.85, 0), size=(0.24, 0.035, 0.045), bevel=0.006, parent=piv)
+    ink = make_ink_outline_mat()
+    out_w = 0.010
+
+    # Rounded muscular torso, chest, belly patch & neck
+    add_sphere(name + "_Chest", mats["dog_coat"], col, (0.14, 0.0, 0.39), r=0.155, scale=(1.25, 0.88, 1.05), seg=16, rings=10, outline=out_w, mat_outline=ink, parent=piv)
+    add_sphere(name + "_Hind", mats["dog_coat"], col, (-0.16, 0.0, 0.37), r=0.135, scale=(1.25, 0.82, 0.96), seg=14, rings=10, outline=out_w, mat_outline=ink, parent=piv)
+    add_sphere(name + "_Belly", mats["dog_tan"], col, (0.04, 0.0, 0.29), r=0.115, scale=(1.65, 0.72, 0.62), seg=12, rings=8, outline=out_w * 0.6, mat_outline=ink, parent=piv)
+    add_cyl(name + "_Neck", mats["dog_coat"], col, (0.28, 0.0, 0.50), rot=(0, 0.48, 0), r=0.105, r2=0.088, d=0.22, seg=14, outline=out_w, mat_outline=ink, parent=piv)
+    # Red collar + brass tag
+    add_torus(name + "_Collar", mats["dog_collar"], col, (0.28, 0.0, 0.49), rot=(0, 0.48, 0), maj=0.104, min_r=0.022, seg=16, mseg=8, outline=out_w * 0.7, mat_outline=ink, parent=piv)
+    add_sphere(name + "_Tag", mats["dog_brass"], col, (0.35, 0.0, 0.41), r=0.026, scale=(0.45, 1.0, 1.15), seg=10, rings=6, outline=0.004, mat_outline=ink, parent=piv)
+
+    # Sculpted cartoon head, snout, nose, fierce amber eyes + slanted angry brows + pointed ears
+    head_piv = bpy.data.objects.new(name + "_Head_Piv", None)
+    head_piv.location = (0.37, 0.0, 0.60)
+    move_to_col(head_piv, col)
+    head_piv.parent = piv
+
+    add_sphere(name + "_Skull", mats["dog_coat"], col, (0.0, 0.0, 0.0), r=0.135, scale=(1.15, 0.92, 0.98), seg=16, rings=12, outline=out_w, mat_outline=ink, parent=head_piv)
+    add_sphere(name + "_MuzzleTop", mats["dog_tan"], col, (0.14, 0.0, -0.02), r=0.068, scale=(1.45, 0.85, 0.72), seg=12, rings=8, outline=out_w * 0.8, mat_outline=ink, parent=head_piv)
+    add_sphere(name + "_Nose", mats["dog_brow"], col, (0.23, 0.0, -0.005), r=0.028, scale=(1.0, 1.05, 0.85), seg=10, rings=8, parent=head_piv)
+
+    for s_tag, sy_s in [("L", -1), ("R", +1)]:
+        # Pointed outer ear + pink inner ear
+        add_cone(f"{name}_Ear_{s_tag}", mats["dog_coat"], col, (-0.03, sy_s * 0.078, 0.145), rot=(sy_s * 0.22, -0.14, 0), r1=0.052, r2=0.008, d=0.14, seg=10, outline=out_w * 0.8, mat_outline=ink, parent=head_piv)
+        add_cone(f"{name}_EarIn_{s_tag}", mats["dog_tongue"], col, (-0.015, sy_s * 0.078, 0.140), rot=(sy_s * 0.22, -0.14, 0), r1=0.030, r2=0.004, d=0.10, seg=8, parent=head_piv)
+        # Fierce amber eye + dark pupil + slanted angry brow
+        add_sphere(f"{name}_Eye_{s_tag}", mats["eye_yellow"], col, (0.085, sy_s * 0.072, 0.042), r=0.028, scale=(0.65, 0.85, 1.05), seg=10, rings=8, outline=0.004, mat_outline=ink, parent=head_piv)
+        add_sphere(f"{name}_Pupil_{s_tag}", mats["dog_brow"], col, (0.104, sy_s * 0.080, 0.042), r=0.014, scale=(0.5, 0.75, 1.0), seg=8, rings=6, parent=head_piv)
+        add_box(f"{name}_Brow_{s_tag}", mats["dog_brow"], col, (0.095, sy_s * 0.072, 0.074), rot=(sy_s * 0.35, 0.25, 0), size=(0.068, 0.024, 0.018), bevel=0.004, parent=head_piv)
+        # Upper sharp fangs
+        add_cone(f"{name}_FangTop_{s_tag}", mats["teeth_white"], col, (0.175, sy_s * 0.036, -0.068), rot=(math.pi, 0, 0), r1=0.014, r2=0.002, d=0.042, seg=8, parent=head_piv)
+
+    # Articulated snapping lower jaw + tongue + lower fangs
+    jaw_piv = bpy.data.objects.new(name + "_Jaw_Piv", None)
+    jaw_piv.location = (0.06, 0.0, -0.055)
+    move_to_col(jaw_piv, col)
+    jaw_piv.parent = head_piv
+    add_box(name + "_JawBox", mats["dog_tan"], col, (0.085, 0.0, -0.022), size=(0.135, 0.082, 0.034), bevel=0.012, outline=out_w * 0.7, mat_outline=ink, parent=jaw_piv)
+    add_sphere(name + "_Tongue", mats["dog_tongue"], col, (0.095, 0.0, -0.002), r=0.034, scale=(1.35, 0.75, 0.45), seg=10, rings=6, parent=jaw_piv)
+    for s_tag, sy_s in [("L", -1), ("R", +1)]:
+        add_cone(f"{name}_FangBot_{s_tag}", mats["teeth_white"], col, (0.132, sy_s * 0.028, 0.012), r1=0.012, r2=0.002, d=0.034, seg=8, parent=jaw_piv)
+
+    # Articulated galloping 4 legs with tan paws
+    leg_specs = [
+        ("LegFL_Piv", (0.19, -0.095, 0.31), -0.35),
+        ("LegFR_Piv", (0.19, +0.095, 0.31), +0.25),
+        ("LegRL_Piv", (-0.18, -0.090, 0.30), +0.42),
+        ("LegRR_Piv", (-0.18, +0.090, 0.30), -0.20),
+    ]
+    for ltag, lpos, ang0 in leg_specs:
+        lp = bpy.data.objects.new(f"{name}_{ltag}", None)
+        lp.location = lpos
+        lp.rotation_euler = (0.0, ang0, 0.0)
+        move_to_col(lp, col)
+        lp.parent = piv
+        add_cyl(f"{name}_{ltag}_Limb", mats["dog_coat"], col, (0, 0, -0.13), r=0.040, r2=0.028, d=0.26, seg=12, outline=out_w * 0.8, mat_outline=ink, parent=lp)
+        add_sphere(f"{name}_{ltag}_Paw", mats["dog_tan"], col, (0.024, 0, -0.265), r=0.036, scale=(1.25, 0.88, 0.68), seg=10, rings=8, outline=out_w * 0.6, mat_outline=ink, parent=lp)
+
+    # Articulated curved bushy tail
+    tail_piv = bpy.data.objects.new(name + "_Tail_Piv", None)
+    tail_piv.location = (-0.28, 0.0, 0.42)
+    move_to_col(tail_piv, col)
+    tail_piv.parent = piv
+    add_cyl(name + "_TailCone", mats["dog_coat"], col, (-0.11, 0.0, 0.09), rot=(0, -0.95, 0), r=0.036, r2=0.020, d=0.25, seg=12, outline=out_w * 0.7, mat_outline=ink, parent=tail_piv)
+    add_sphere(name + "_TailTip", mats["dog_tan"], col, (-0.20, 0.0, 0.16), r=0.032, seg=10, rings=6, outline=out_w * 0.6, mat_outline=ink, parent=tail_piv)
     return piv
 
 
@@ -423,9 +477,15 @@ def build_env_apple_orchard(scene):
         "apple_green": make_painted_coach_mat("AO_Mat_AppleGreen", "#82B83B", roughness=0.32, coat=0.42),
         "apple_bad": make_painted_coach_mat("AO_Mat_AppleBad", "#7C6A34", roughness=0.58, coat=0.10),
         "flower_white": make_card_mat("AO_Mat_FlowerWhite", "#F4EFE0", roughness=0.78),
-        "dog_black": make_card_mat("AO_Mat_WildDogBlack", "#171A21", roughness=0.76),
-        "teeth_white": make_card_mat("AO_Mat_TeethWhite", "#F4F6F9", roughness=0.45),
-        "eye_yellow": make_card_mat("AO_Mat_EyeYellow", "#F4C430", roughness=0.35),
+        "dog_black": make_card_mat("AO_Mat_WildDogBlack", "#2D211B", roughness=0.72),
+        "dog_coat": make_painted_coach_mat("AO_Mat_WildDogCoat", "#3F2C22", roughness=0.68, coat=0.12),
+        "dog_tan": make_painted_coach_mat("AO_Mat_WildDogTan", "#CFA67A", roughness=0.72, coat=0.08),
+        "dog_collar": make_painted_coach_mat("AO_Mat_WildDogCollar", "#B8292F", roughness=0.38, coat=0.35),
+        "dog_brass": make_brass_mat("AO_Mat_WildDogBrass", "#E2B542", roughness=0.22),
+        "dog_brow": make_card_mat("AO_Mat_WildDogBrow", "#161210", roughness=0.60),
+        "dog_tongue": make_card_mat("AO_Mat_WildDogTongue", "#E86878", roughness=0.45),
+        "teeth_white": make_card_mat("AO_Mat_TeethWhite", "#FAFBFD", roughness=0.35),
+        "eye_yellow": make_card_mat("AO_Mat_EyeYellow", "#FFD038", roughness=0.25),
         "vista_ivory": make_card_mat("AO_Mat_VistaIvory", "#E5DDD0", roughness=0.86),
         "vista_wood": make_card_mat("AO_Mat_VistaWood", "#9B866C", roughness=0.84),
         "vista_roof": make_card_mat("AO_Mat_VistaRoof", "#746B66", roughness=0.82),

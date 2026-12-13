@@ -22,7 +22,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
+from anim_common import configure_cycles_animation_render
 from anim_shots import SHOT_BUILDERS
+from characters_bpy import convert_materials_for_cycles_cel
 from anim_timeline import (
     SHOTS,
     TOTAL_RUNNERS_DEFAULT,
@@ -68,6 +70,12 @@ def _composite_diagonal_split(left_path, right_path, out_path):
     _save_np_png(out, out_path)
 
 
+def _ensure_cycles_materials(scene, samples, scale_pct):
+    if any(m.use_backface_culling and not m.get("_cycles_bf_wrapped") for m in bpy.data.materials):
+        convert_materials_for_cycles_cel(scene)
+        configure_cycles_animation_render(scene, samples=samples, scale_pct=scale_pct, has_4layer=True)
+
+
 def _render_frames_for_unit(unit, ust, uen, frames_list, out_dir, samples, scale_pct):
     os.makedirs(out_dir, exist_ok=True)
     if unit == "SH02":
@@ -76,6 +84,7 @@ def _render_frames_for_unit(unit, ust, uen, frames_list, out_dir, samples, scale
             right_paths = {}
             SHOT_BUILDERS["SH02_L"](None, ust, uen, samples=samples, scale_pct=scale_pct)
             sc = bpy.context.scene
+            _ensure_cycles_materials(sc, samples, scale_pct)
             for gf in frames_list:
                 sc.frame_set(gf)
                 lp = os.path.join(tmpd, f"L_{gf:04d}.png")
@@ -85,6 +94,7 @@ def _render_frames_for_unit(unit, ust, uen, frames_list, out_dir, samples, scale
 
             SHOT_BUILDERS["SH02_R"](None, ust, uen, samples=samples, scale_pct=scale_pct)
             sc = bpy.context.scene
+            _ensure_cycles_materials(sc, samples, scale_pct)
             for gf in frames_list:
                 sc.frame_set(gf)
                 rp = os.path.join(tmpd, f"R_{gf:04d}.png")
@@ -99,6 +109,7 @@ def _render_frames_for_unit(unit, ust, uen, frames_list, out_dir, samples, scale
     else:
         SHOT_BUILDERS[unit](None, ust, uen, samples=samples, scale_pct=scale_pct)
         sc = bpy.context.scene
+        _ensure_cycles_materials(sc, samples, scale_pct)
         for gf in frames_list:
             sc.frame_set(gf)
             out_p = os.path.join(out_dir, f"frame_{gf:04d}.png")

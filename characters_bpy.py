@@ -492,7 +492,7 @@ def make_crisp_cel_mat(
     hex_mid,
     hex_shadow=None,
     hex_highlight=None,
-    shadow_cut=0.30,
+    shadow_cut=0.36,
     hi_cut=0.845,
     no_hi=True,
     light_angle=-32.0,
@@ -500,7 +500,7 @@ def make_crisp_cel_mat(
 ):
     """Hard 2-tone CONSTANT cel-shader (camera-space normal dot product + optional highlight)."""
     if hex_shadow is None:
-        hex_shadow = shift_hex(hex_mid, 0.78, 0.25)
+        hex_shadow = shift_hex(hex_mid, 0.68, 0.28)
 
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
@@ -583,7 +583,7 @@ def make_crisp_cel_mat(
 
 def make_flat2d_face_mat(name, hex_mid, light_angle=-32.0):
     """Flat 2D face material with subtle chin + side shadow (EEVEE & Cycles identical)."""
-    sh_hex = "#E3E6EE" if hex_mid.upper() == "#FFFFFF" else shift_hex(hex_mid, 0.84, 0.22)
+    sh_hex = "#CED4E2" if hex_mid.upper() == "#FFFFFF" else shift_hex(hex_mid, 0.74, 0.24)
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
     mat.roughness = 1.0
@@ -627,10 +627,10 @@ def make_flat2d_face_mat(name, hex_mid, light_angle=-32.0):
     side_mr.inputs["To Min"].default_value = 1.0
     side_mr.inputs["To Max"].default_value = 0.0
 
-    mul_c = n.new("ShaderNodeMath"); mul_c.operation = "MULTIPLY"; mul_c.inputs[1].default_value = 0.42
-    mul_s = n.new("ShaderNodeMath"); mul_s.operation = "MULTIPLY"; mul_s.inputs[1].default_value = 0.35
+    mul_c = n.new("ShaderNodeMath"); mul_c.operation = "MULTIPLY"; mul_c.inputs[1].default_value = 0.56
+    mul_s = n.new("ShaderNodeMath"); mul_s.operation = "MULTIPLY"; mul_s.inputs[1].default_value = 0.48
     add_cs = n.new("ShaderNodeMath"); add_cs.operation = "ADD"; add_cs.use_clamp = True
-    cap_cs = n.new("ShaderNodeMath"); cap_cs.operation = "MINIMUM"; cap_cs.inputs[1].default_value = 0.55
+    cap_cs = n.new("ShaderNodeMath"); cap_cs.operation = "MINIMUM"; cap_cs.inputs[1].default_value = 0.72
 
     mix = n.new("ShaderNodeMix")
     mix.data_type = "RGBA"
@@ -1092,12 +1092,12 @@ def build_character(preset_key, override=None, location=(0.0, 0.0, 0.0), rot_z=0
 
     mat_head = make_flat2d_face_mat(pfx + "Mat_Head", cfg["skinColor"], light_angle=light_angle)
     mat_hair = make_detailed_hair_mat(pfx + "Mat_Hair", cfg["hairColor"], light_angle=light_angle)
-    mat_primary = make_crisp_cel_mat(pfx + "Mat_Primary", cfg["primaryColor"], hex_shadow=shift_hex(cfg["primaryColor"], 0.78, 0.25), light_angle=light_angle)
-    mat_primary_matte = make_crisp_cel_mat(pfx + "Mat_Primary_Matte", cfg["primaryColor"], hex_shadow=shift_hex(cfg["primaryColor"], 0.80, 0.22), light_angle=light_angle)
-    mat_secondary = make_crisp_cel_mat(pfx + "Mat_Secondary", cfg["secondaryColor"], hex_shadow=shift_hex(cfg["secondaryColor"], 0.74, 0.28), light_angle=light_angle)
+    mat_primary = make_crisp_cel_mat(pfx + "Mat_Primary", cfg["primaryColor"], hex_shadow=shift_hex(cfg["primaryColor"], 0.68, 0.28), light_angle=light_angle)
+    mat_primary_matte = make_crisp_cel_mat(pfx + "Mat_Primary_Matte", cfg["primaryColor"], hex_shadow=shift_hex(cfg["primaryColor"], 0.70, 0.25), light_angle=light_angle)
+    mat_secondary = make_crisp_cel_mat(pfx + "Mat_Secondary", cfg["secondaryColor"], hex_shadow=shift_hex(cfg["secondaryColor"], 0.64, 0.30), light_angle=light_angle)
     mat_dark_iron = make_crisp_cel_mat(pfx + "Mat_Dark_Iron", shift_hex(cfg["secondaryColor"], 0.82, 0.18), light_angle=light_angle)
-    mat_accent = make_crisp_cel_mat(pfx + "Mat_Accent", cfg["accentColor"], hex_shadow=shift_hex(cfg["accentColor"], 0.76, 0.22), hex_highlight=lift_hex(cfg["accentColor"], 0.32), no_hi=False, light_angle=light_angle)
-    mat_accent_matte = make_crisp_cel_mat(pfx + "Mat_Accent_Matte", cfg["accentColor"], hex_shadow=shift_hex(cfg["accentColor"], 0.78, 0.22), light_angle=light_angle)
+    mat_accent = make_crisp_cel_mat(pfx + "Mat_Accent", cfg["accentColor"], hex_shadow=shift_hex(cfg["accentColor"], 0.66, 0.26), hex_highlight=lift_hex(cfg["accentColor"], 0.32), no_hi=False, light_angle=light_angle)
+    mat_accent_matte = make_crisp_cel_mat(pfx + "Mat_Accent_Matte", cfg["accentColor"], hex_shadow=shift_hex(cfg["accentColor"], 0.68, 0.25), light_angle=light_angle)
     mat_white_cloth = make_crisp_cel_mat(pfx + "Mat_White_Cloth", "#F4F1EA", hex_shadow="#C9D0DC", light_angle=light_angle)
     mat_brass = make_crisp_cel_mat(pfx + "Mat_Brass", "#C9A227", hex_shadow="#8C6B14", hex_highlight="#F8DF7A", no_hi=False, light_angle=light_angle)
     mat_leather = make_crisp_cel_mat(pfx + "Mat_Leather", "#3D2B22", hex_shadow="#211611", light_angle=light_angle)
@@ -2283,11 +2283,13 @@ def setup_4layer_3d_compositor(scene, env_collections=None, composite_env_pass=F
         if vl.name not in keep_names:
             scene.view_layers.remove(vl)
 
-    def set_flags(vl, cname, ex=False, ho=False):
+    def set_flags(vl, cname, ex=False, ho=False, ind=False):
         def _apply(lc):
             lc.exclude = ex
             if hasattr(lc, "holdout"):
                 lc.holdout = ho
+            if hasattr(lc, "indirect_only"):
+                lc.indirect_only = ind
             for child in lc.children:
                 _apply(child)
         for lc in vl.layer_collection.children:
@@ -2296,9 +2298,11 @@ def setup_4layer_3d_compositor(scene, env_collections=None, composite_env_pass=F
 
     vl_body.use_pass_environment = bool(composite_env_pass)
     for c in ["Col_Rig_And_Lights", "Col_Body_And_Floor"] + env_names:
-        set_flags(vl_body, c, False, False)
-    for c in ["Col_Torso_Outline", "Col_Torso_Holdout", "Col_Torso_Outline_Holdout", "Col_Back_Props", "Col_Limbs_And_Props", "Col_Head"]:
-        set_flags(vl_body, c, True, False)
+        set_flags(vl_body, c, False, False, False)
+    for c in ["Col_Back_Props", "Col_Limbs_And_Props", "Col_Head"]:
+        set_flags(vl_body, c, False, False, True)
+    for c in ["Col_Torso_Outline", "Col_Torso_Holdout", "Col_Torso_Outline_Holdout"]:
+        set_flags(vl_body, c, True, False, False)
 
     for c in ["Col_Rig_And_Lights", "Col_Torso_Outline"]:
         set_flags(vl_out, c, False, False)
