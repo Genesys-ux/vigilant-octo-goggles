@@ -25,9 +25,58 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: render-marathon-1904-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  prepare_blender:
+    name: Pre-cache Blender 4.2.16 LTS
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install archive utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xz-utils curl ca-certificates
+
+      - name: Cache Blender 4.2.16 LTS
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: blender-4.2.16-linux-x64
+          key: blender-4.2.16-linux-x64-v2
+
+      - name: Download Blender 4.2.16 LTS from official mirrors
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          URLS=(
+            "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+            "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+            "https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+            "https://download.blender.org/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+          )
+          DOWNLOADED=0
+          for url in "${URLS[@]}"; do
+            echo "Trying mirror: ${url}"
+            if curl -fSL --retry 3 --retry-delay 5 --connect-timeout 20 \
+              -A "Mozilla/5.0 (X11; Linux x86_64)" \
+              "${url}" -o blender.tar.xz; then
+              DOWNLOADED=1
+              break
+            fi
+            rm -f blender.tar.xz
+          done
+          test "${DOWNLOADED}" -eq 1
+          tar -xf blender.tar.xz
+          rm -f blender.tar.xz
+          test -x blender-4.2.16-linux-x64/blender
+
   render_chunks:
     name: Render Runner ${{ matrix.runner_id }}
+    needs: prepare_blender
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -81,14 +130,34 @@ jobs:
         uses: actions/cache@v4
         with:
           path: blender-4.2.16-linux-x64
-          key: blender-4.2.16-linux-x64
+          key: blender-4.2.16-linux-x64-v2
 
-      - name: Download Blender 4.2.16 LTS
+      - name: Download Blender 4.2.16 LTS (mirror fallback)
         if: steps.cache-blender.outputs.cache-hit != 'true'
         run: |
-          curl -fSL https://download.blender.org/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz -o blender.tar.xz
+          set -euo pipefail
+          URLS=(
+            "https://mirror.clarkson.edu/blender/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+            "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+            "https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+            "https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+            "https://download.blender.org/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz"
+          )
+          DOWNLOADED=0
+          for url in "${URLS[@]}"; do
+            echo "Trying mirror: ${url}"
+            if curl -fSL --retry 3 --retry-delay 5 --connect-timeout 20 \
+              -A "Mozilla/5.0 (X11; Linux x86_64)" \
+              "${url}" -o blender.tar.xz; then
+              DOWNLOADED=1
+              break
+            fi
+            rm -f blender.tar.xz
+          done
+          test "${DOWNLOADED}" -eq 1
           tar -xf blender.tar.xz
           rm -f blender.tar.xz
+          test -x blender-4.2.16-linux-x64/blender
 
       - name: Render assigned 52-frame chunk (Runner ${{ matrix.runner_id }} / 30)
         run: |
