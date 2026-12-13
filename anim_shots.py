@@ -38,6 +38,7 @@ from anim_common import (
     ease_in_out_cubic,
     ease_in_out_expo,
     ease_out_back,
+    ease_out_cubic,
     ease_out_expo,
     lerp,
     lerp3,

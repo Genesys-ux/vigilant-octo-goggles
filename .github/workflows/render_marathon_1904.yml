@@ -78,7 +78,7 @@ jobs:
     name: Render Runner ${{ matrix.runner_id }}
     needs: prepare_blender
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       max-parallel: 30

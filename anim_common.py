@@ -83,6 +83,11 @@ def ease_in_out_cubic(t):
     return 4.0 * t * t * t if t < 0.5 else 1.0 - ((-2.0 * t + 2.0) ** 3) * 0.5
 
 
+def ease_out_cubic(t):
+    t = clamp01(t)
+    return 1.0 - ((1.0 - t) ** 3)
+
+
 def ease_out_back(t, overshoot=1.45):
     t = clamp01(t)
     c3 = overshoot + 1.0
