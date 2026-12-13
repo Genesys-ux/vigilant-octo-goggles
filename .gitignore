@@ -1,0 +1,14 @@
+# Large local Blender caches & generated intermediate renders
+blend/
+renders/
+__pycache__/
+*.pyc
+frames_*/
+all_frames/
+final_frames/
+audio/_tmp*/
+*.wav
+*.mp4
+*.blend1
+.DS_Store
+Thumbs.db

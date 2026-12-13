@@ -1,0 +1,185 @@
+name: Render 1904 Olympic Marathon (30 Runners)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: "Cycles CPU samples per frame (e.g. 12 fast / 16 default / 24 high)"
+        required: false
+        default: "16"
+        type: string
+      res_scale:
+        description: "Resolution scale percentage (100 = 1080x1920 Full HD)"
+        required: false
+        default: "100"
+        type: string
+      subtitles:
+        description: "Burn word-highlighted English subtitles (true/false)"
+        required: false
+        default: "true"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  render_chunks:
+    name: Render Runner ${{ matrix.runner_id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 30
+      matrix:
+        runner_id:
+          - 0
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
+          - 10
+          - 11
+          - 12
+          - 13
+          - 14
+          - 15
+          - 16
+          - 17
+          - 18
+          - 19
+          - 20
+          - 21
+          - 22
+          - 23
+          - 24
+          - 25
+          - 26
+          - 27
+          - 28
+          - 29
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install headless OpenGL / X11 dependencies for Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libx11-6 libxi6 libxrender1 libxkbcommon0 libgl1 libglu1-mesa libsm6 libxfixes3 libxxf86vm1 xz-utils
+
+      - name: Cache Blender 4.2.16 LTS
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: blender-4.2.16-linux-x64
+          key: blender-4.2.16-linux-x64
+
+      - name: Download Blender 4.2.16 LTS
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          curl -fSL https://download.blender.org/release/Blender4.2/blender-4.2.16-linux-x64.tar.xz -o blender.tar.xz
+          tar -xf blender.tar.xz
+          rm -f blender.tar.xz
+
+      - name: Render assigned 52-frame chunk (Runner ${{ matrix.runner_id }} / 30)
+        run: |
+          SAMPLES="${{ inputs.samples }}"
+          SCALE="${{ inputs.res_scale }}"
+          SAMPLES="${SAMPLES:-16}"
+          SCALE="${SCALE:-100}"
+          ./blender-4.2.16-linux-x64/blender --background --python-exit-code 1 \
+            --python render_chunk.py -- \
+            --mode chunk \
+            --runner-id ${{ matrix.runner_id }} \
+            --total-runners 30 \
+            --out-dir frames_chunk_${{ matrix.runner_id }} \
+            --samples "${SAMPLES}" \
+            --scale "${SCALE}"
+          COUNT=$(ls -1 frames_chunk_${{ matrix.runner_id }}/frame_*.png | wc -l)
+          echo "Runner ${{ matrix.runner_id }} rendered ${COUNT} frames."
+          test "${COUNT}" -eq 52
+
+      - name: Upload chunk artifact (${{ matrix.runner_id }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-chunk-${{ matrix.runner_id }}
+          path: frames_chunk_${{ matrix.runner_id }}/frame_*.png
+          retention-days: 3
+          if-no-files-found: error
+
+  assemble_final_video:
+    name: Assemble 65s 1080x1920 MP4 + Audio + Release
+    needs: render_chunks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python & FFmpeg dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow numpy
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core fonts-liberation
+
+      - name: Download all 30 rendered frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-chunk-*
+          merge-multiple: true
+          path: all_frames
+
+      - name: Verify all 1,560 frames exist
+        run: |
+          COUNT=$(ls -1 all_frames/frame_*.png | wc -l)
+          echo "Total assembled raw frames: ${COUNT}"
+          test "${COUNT}" -eq 1560
+
+      - name: Apply 2D overlays, transitions & dynamic subtitles
+        run: |
+          SUBS="${{ inputs.subtitles }}"
+          SUBS="${SUBS:-true}"
+          python post_overlays.py --mode full --in-dir all_frames --out-dir final_frames --subtitles "${SUBS}"
+
+      - name: Encode 9:16 1080p MP4 with 48kHz audio master
+        run: |
+          ffmpeg -y -framerate 24 -i final_frames/frame_%04d.png -i audio/marathon_1904_master.m4a \
+            -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -movflags +faststart -shortest \
+            The_Insane_1904_Olympic_Marathon_9x16_1080p.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height,nb_frames,r_frame_rate -of default=noprint_wrappers=1 \
+            The_Insane_1904_Olympic_Marathon_9x16_1080p.mp4
+
+      - name: Upload final MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: The_Insane_1904_Olympic_Marathon_Final_Video
+          path: The_Insane_1904_Olympic_Marathon_9x16_1080p.mp4
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release with final video
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: render-v${{ github.run_number }}
+          name: "The Insane 1904 Olympic Marathon (Render v${{ github.run_number }})"
+          body: |
+            Automated 30-runner Blender 4.2.16 Cycles render (1,560 frames @ 24 fps, 1080x1920 9:16 Full HD)
+            with Edge-TTS English voiceover, dynamic 1904 ragtime score, synced SFX, and word-highlighted subtitles.
+          files: The_Insane_1904_Olympic_Marathon_9x16_1080p.mp4

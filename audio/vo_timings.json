@@ -1,0 +1,1752 @@
+{
+  "fps": 24,
+  "total_frames": 1560,
+  "duration_s": 65.0,
+  "voice": "en-US-AndrewNeural",
+  "shots": [
+    {
+      "id": "SH01",
+      "act": "Act 1: Hook",
+      "vo_text": "The 1904 Olympic marathon was chaos.",
+      "shot_start_s": 0.0,
+      "shot_end_s": 2.5,
+      "vo_start_s": 0.035,
+      "vo_end_s": 2.1683,
+      "vo_dur_s": 2.1333,
+      "tempo": 1.206
+    },
+    {
+      "id": "SH02",
+      "act": "Act 1: Hook",
+      "vo_text": "First place rode a car. The winner ran on rat poison!",
+      "shot_start_s": 2.5,
+      "shot_end_s": 5.5,
+      "vo_start_s": 2.535,
+      "vo_end_s": 4.9992,
+      "vo_dur_s": 2.4642,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH03",
+      "act": "Act 2: Setup",
+      "vo_text": "St. Louis, 3 PM. 32 men bake in 90°F heat.",
+      "shot_start_s": 5.5,
+      "shot_end_s": 8.5,
+      "vo_start_s": 5.535,
+      "vo_end_s": 8.2979,
+      "vo_dur_s": 2.7629,
+      "tempo": 1.38
+    },
+    {
+      "id": "SH04",
+      "act": "Act 2: Setup",
+      "vo_text": "Bang! 25 miles of unpaved dirt hills,",
+      "shot_start_s": 8.5,
+      "shot_end_s": 11.0,
+      "vo_start_s": 8.535,
+      "vo_end_s": 10.7106,
+      "vo_dur_s": 2.1756,
+      "tempo": 1.167
+    },
+    {
+      "id": "SH05",
+      "act": "Act 2: Setup",
+      "vo_text": "open traffic, and one lone water well—",
+      "shot_start_s": 11.0,
+      "shot_end_s": 13.2917,
+      "vo_start_s": 11.035,
+      "vo_end_s": 12.7803,
+      "vo_dur_s": 1.7452,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH06",
+      "act": "Act 2: Setup",
+      "vo_text": "rumored as a dehydration test.",
+      "shot_start_s": 13.2917,
+      "shot_end_s": 15.5,
+      "vo_start_s": 13.3267,
+      "vo_end_s": 14.8948,
+      "vo_dur_s": 1.5681,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH07",
+      "act": "Act 3: Chaos",
+      "vo_text": "Officials' cars whip up choking limestone dust.",
+      "shot_start_s": 15.5,
+      "shot_end_s": 18.0,
+      "vo_start_s": 15.535,
+      "vo_end_s": 17.6589,
+      "vo_dur_s": 2.1239,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH08",
+      "act": "Act 3: Chaos",
+      "vo_text": "William Garcia chokes, collapses, nearly dies.",
+      "shot_start_s": 18.0,
+      "shot_end_s": 20.5,
+      "vo_start_s": 18.035,
+      "vo_end_s": 20.2096,
+      "vo_dur_s": 2.1746,
+      "tempo": 1.253
+    },
+    {
+      "id": "SH09",
+      "act": "Act 3: Chaos",
+      "vo_text": "Barefoot pioneer Len Taunyane sprints ahead—",
+      "shot_start_s": 20.5,
+      "shot_end_s": 22.7917,
+      "vo_start_s": 20.535,
+      "vo_end_s": 22.5848,
+      "vo_dur_s": 2.0498,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH10",
+      "act": "Act 3: Chaos",
+      "vo_text": "chased a mile by wild dogs... still takes ninth!",
+      "shot_start_s": 22.7917,
+      "shot_end_s": 25.2917,
+      "vo_start_s": 22.8267,
+      "vo_end_s": 25.004,
+      "vo_dur_s": 2.1773,
+      "tempo": 1.079
+    },
+    {
+      "id": "SH11",
+      "act": "Act 3: Chaos",
+      "vo_text": "Cuban postman Carvajal hitchhikes in broke,",
+      "shot_start_s": 25.2917,
+      "shot_end_s": 27.5,
+      "vo_start_s": 25.3267,
+      "vo_end_s": 27.3087,
+      "vo_dur_s": 1.9821,
+      "tempo": 1.072
+    },
+    {
+      "id": "SH12",
+      "act": "Act 3: Chaos",
+      "vo_text": "hacks his street pants into shorts,",
+      "shot_start_s": 27.5,
+      "shot_end_s": 29.5,
+      "vo_start_s": 27.535,
+      "vo_end_s": 29.0754,
+      "vo_dur_s": 1.5404,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH13",
+      "act": "Act 3: Chaos",
+      "vo_text": "snatches peaches from a car,",
+      "shot_start_s": 29.5,
+      "shot_end_s": 31.5,
+      "vo_start_s": 29.535,
+      "vo_end_s": 30.9375,
+      "vo_dur_s": 1.4025,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH14",
+      "act": "Act 3: Chaos",
+      "vo_text": "eats bad apples, cramps up, takes a nap—",
+      "shot_start_s": 31.5,
+      "shot_end_s": 34.5,
+      "vo_start_s": 31.535,
+      "vo_end_s": 33.8566,
+      "vo_dur_s": 2.3216,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH15",
+      "act": "Act 3: Chaos",
+      "vo_text": "and still finishes fourth!",
+      "shot_start_s": 34.5,
+      "shot_end_s": 36.5,
+      "vo_start_s": 34.535,
+      "vo_end_s": 35.67,
+      "vo_dur_s": 1.135,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH16",
+      "act": "Act 4: Twist 1",
+      "vo_text": "Meanwhile, Fred Lorz quits at mile nine,",
+      "shot_start_s": 36.5,
+      "shot_end_s": 38.7917,
+      "vo_start_s": 36.535,
+      "vo_end_s": 38.4603,
+      "vo_dur_s": 1.9253,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH17",
+      "act": "Act 4: Twist 1",
+      "vo_text": "rides miles by car, waving at fans!",
+      "shot_start_s": 38.7917,
+      "shot_end_s": 41.2917,
+      "vo_start_s": 38.8267,
+      "vo_end_s": 40.9003,
+      "vo_dur_s": 2.0736,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH18",
+      "act": "Act 4: Twist 1",
+      "vo_text": "Car dies—he jogs in first for gold—",
+      "shot_start_s": 41.2917,
+      "shot_end_s": 43.7917,
+      "vo_start_s": 41.3267,
+      "vo_end_s": 43.3696,
+      "vo_dur_s": 2.0429,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH19",
+      "act": "Act 4: Twist 1",
+      "vo_text": "till someone yells cheat! 'Just a joke!' Busted!",
+      "shot_start_s": 43.7917,
+      "shot_end_s": 46.2917,
+      "vo_start_s": 43.8267,
+      "vo_end_s": 46.0036,
+      "vo_dur_s": 2.177,
+      "tempo": 1.126
+    },
+    {
+      "id": "SH20",
+      "act": "Act 4: Twist 2",
+      "vo_text": "Now real leader Thomas Hicks barely stands.",
+      "shot_start_s": 46.2917,
+      "shot_end_s": 48.7917,
+      "vo_start_s": 46.3267,
+      "vo_end_s": 48.2018,
+      "vo_dur_s": 1.8751,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH21",
+      "act": "Act 4: Twist 2",
+      "vo_text": "No water! Trainers feed him strychnine, raw eggs, and brandy.",
+      "shot_start_s": 48.7917,
+      "shot_end_s": 51.7917,
+      "vo_start_s": 48.8267,
+      "vo_end_s": 51.5534,
+      "vo_dur_s": 2.7268,
+      "tempo": 1.248
+    },
+    {
+      "id": "SH22",
+      "act": "Act 4: Twist 2",
+      "vo_text": "Ghost-gray and dazed, he begs to stop—",
+      "shot_start_s": 51.7917,
+      "shot_end_s": 54.0,
+      "vo_start_s": 51.8267,
+      "vo_end_s": 53.5757,
+      "vo_dur_s": 1.7491,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH23",
+      "act": "Act 4: Twist 2",
+      "vo_text": "they carry him across, feet shuffling mid-air!",
+      "shot_start_s": 54.0,
+      "shot_end_s": 56.5,
+      "vo_start_s": 54.035,
+      "vo_end_s": 56.1531,
+      "vo_dur_s": 2.1181,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH24",
+      "act": "Act 5: Outro",
+      "vo_text": "Only 14 finished. Hicks took gold in 3:28—",
+      "shot_start_s": 56.5,
+      "shot_end_s": 59.5,
+      "vo_start_s": 56.535,
+      "vo_end_s": 59.2551,
+      "vo_dur_s": 2.7201,
+      "tempo": 1.126
+    },
+    {
+      "id": "SH25",
+      "act": "Act 5: Outro",
+      "vo_text": "the slowest Olympic marathon win ever.",
+      "shot_start_s": 59.5,
+      "shot_end_s": 62.0,
+      "vo_start_s": 59.535,
+      "vo_end_s": 61.4166,
+      "vo_dur_s": 1.8816,
+      "tempo": 1.0
+    },
+    {
+      "id": "SH26",
+      "act": "Act 5: Outro",
+      "vo_text": "So wild, it forced today's marathon safety rules.",
+      "shot_start_s": 62.0,
+      "shot_end_s": 65.0,
+      "vo_start_s": 62.035,
+      "vo_end_s": 64.5121,
+      "vo_dur_s": 2.4771,
+      "tempo": 1.042
+    }
+  ],
+  "words": [
+    {
+      "shot_id": "SH01",
+      "word": "The",
+      "start_s": 0.035,
+      "end_s": 0.1604,
+      "start_f": 1,
+      "end_f": 4
+    },
+    {
+      "shot_id": "SH01",
+      "word": "1904",
+      "start_s": 0.0825,
+      "end_s": 0.7386,
+      "start_f": 2,
+      "end_f": 18
+    },
+    {
+      "shot_id": "SH01",
+      "word": "Olympic",
+      "start_s": 0.7483,
+      "end_s": 1.0378,
+      "start_f": 18,
+      "end_f": 25
+    },
+    {
+      "shot_id": "SH01",
+      "word": "marathon",
+      "start_s": 1.0474,
+      "end_s": 1.4816,
+      "start_f": 25,
+      "end_f": 36
+    },
+    {
+      "shot_id": "SH01",
+      "word": "was",
+      "start_s": 1.4913,
+      "end_s": 1.607,
+      "start_f": 36,
+      "end_f": 39
+    },
+    {
+      "shot_id": "SH01",
+      "word": "chaos",
+      "start_s": 1.6167,
+      "end_s": 2.1378,
+      "start_f": 39,
+      "end_f": 51
+    },
+    {
+      "shot_id": "SH02",
+      "word": "First place",
+      "start_s": 2.535,
+      "end_s": 3.078,
+      "start_f": 61,
+      "end_f": 74
+    },
+    {
+      "shot_id": "SH02",
+      "word": "rode",
+      "start_s": 2.9641,
+      "end_s": 3.1179,
+      "start_f": 71,
+      "end_f": 75
+    },
+    {
+      "shot_id": "SH02",
+      "word": "a",
+      "start_s": 3.1281,
+      "end_s": 3.1881,
+      "start_f": 75,
+      "end_f": 77
+    },
+    {
+      "shot_id": "SH02",
+      "word": "car",
+      "start_s": 3.1793,
+      "end_s": 3.5277,
+      "start_f": 76,
+      "end_f": 85
+    },
+    {
+      "shot_id": "SH02",
+      "word": "The",
+      "start_s": 3.8158,
+      "end_s": 3.9695,
+      "start_f": 92,
+      "end_f": 95
+    },
+    {
+      "shot_id": "SH02",
+      "word": "winner",
+      "start_s": 3.9797,
+      "end_s": 4.1846,
+      "start_f": 96,
+      "end_f": 100
+    },
+    {
+      "shot_id": "SH02",
+      "word": "ran",
+      "start_s": 4.1949,
+      "end_s": 4.3588,
+      "start_f": 101,
+      "end_f": 105
+    },
+    {
+      "shot_id": "SH02",
+      "word": "on",
+      "start_s": 4.3691,
+      "end_s": 4.4613,
+      "start_f": 105,
+      "end_f": 107
+    },
+    {
+      "shot_id": "SH02",
+      "word": "rat",
+      "start_s": 4.4715,
+      "end_s": 4.6047,
+      "start_f": 107,
+      "end_f": 111
+    },
+    {
+      "shot_id": "SH02",
+      "word": "poison",
+      "start_s": 4.6149,
+      "end_s": 4.9736,
+      "start_f": 111,
+      "end_f": 119
+    },
+    {
+      "shot_id": "SH03",
+      "word": "St. Louis",
+      "start_s": 5.535,
+      "end_s": 5.9896,
+      "start_f": 133,
+      "end_f": 144
+    },
+    {
+      "shot_id": "SH03",
+      "word": "3 PM",
+      "start_s": 6.0581,
+      "end_s": 6.4234,
+      "start_f": 145,
+      "end_f": 154
+    },
+    {
+      "shot_id": "SH03",
+      "word": "32",
+      "start_s": 6.6329,
+      "end_s": 6.9609,
+      "start_f": 159,
+      "end_f": 167
+    },
+    {
+      "shot_id": "SH03",
+      "word": "men",
+      "start_s": 6.9683,
+      "end_s": 7.095,
+      "start_f": 167,
+      "end_f": 170
+    },
+    {
+      "shot_id": "SH03",
+      "word": "bake",
+      "start_s": 7.1025,
+      "end_s": 7.2813,
+      "start_f": 170,
+      "end_f": 175
+    },
+    {
+      "shot_id": "SH03",
+      "word": "in",
+      "start_s": 7.2888,
+      "end_s": 7.3488,
+      "start_f": 175,
+      "end_f": 176
+    },
+    {
+      "shot_id": "SH03",
+      "word": "90°F",
+      "start_s": 7.3484,
+      "end_s": 8.0863,
+      "start_f": 176,
+      "end_f": 194
+    },
+    {
+      "shot_id": "SH03",
+      "word": "heat",
+      "start_s": 8.0937,
+      "end_s": 8.2651,
+      "start_f": 194,
+      "end_f": 198
+    },
+    {
+      "shot_id": "SH04",
+      "word": "Bang",
+      "start_s": 8.535,
+      "end_s": 8.8243,
+      "start_f": 205,
+      "end_f": 212
+    },
+    {
+      "shot_id": "SH04",
+      "word": "25 miles",
+      "start_s": 9.0018,
+      "end_s": 9.739,
+      "start_f": 216,
+      "end_f": 234
+    },
+    {
+      "shot_id": "SH04",
+      "word": "of",
+      "start_s": 9.7483,
+      "end_s": 9.8136,
+      "start_f": 234,
+      "end_f": 236
+    },
+    {
+      "shot_id": "SH04",
+      "word": "unpaved",
+      "start_s": 9.823,
+      "end_s": 10.2242,
+      "start_f": 236,
+      "end_f": 245
+    },
+    {
+      "shot_id": "SH04",
+      "word": "dirt",
+      "start_s": 10.2335,
+      "end_s": 10.3735,
+      "start_f": 246,
+      "end_f": 249
+    },
+    {
+      "shot_id": "SH04",
+      "word": "hills",
+      "start_s": 10.3829,
+      "end_s": 10.6535,
+      "start_f": 249,
+      "end_f": 256
+    },
+    {
+      "shot_id": "SH05",
+      "word": "open",
+      "start_s": 11.035,
+      "end_s": 11.3176,
+      "start_f": 265,
+      "end_f": 272
+    },
+    {
+      "shot_id": "SH05",
+      "word": "traffic",
+      "start_s": 11.2238,
+      "end_s": 11.6586,
+      "start_f": 269,
+      "end_f": 280
+    },
+    {
+      "shot_id": "SH05",
+      "word": "and",
+      "start_s": 11.7673,
+      "end_s": 11.8651,
+      "start_f": 282,
+      "end_f": 285
+    },
+    {
+      "shot_id": "SH05",
+      "word": "one",
+      "start_s": 11.876,
+      "end_s": 12.0282,
+      "start_f": 285,
+      "end_f": 289
+    },
+    {
+      "shot_id": "SH05",
+      "word": "lone",
+      "start_s": 12.039,
+      "end_s": 12.2347,
+      "start_f": 289,
+      "end_f": 294
+    },
+    {
+      "shot_id": "SH05",
+      "word": "water",
+      "start_s": 12.2455,
+      "end_s": 12.5064,
+      "start_f": 294,
+      "end_f": 300
+    },
+    {
+      "shot_id": "SH05",
+      "word": "well",
+      "start_s": 12.5173,
+      "end_s": 12.7455,
+      "start_f": 300,
+      "end_f": 306
+    },
+    {
+      "shot_id": "SH06",
+      "word": "rumored",
+      "start_s": 13.3267,
+      "end_s": 13.7202,
+      "start_f": 320,
+      "end_f": 329
+    },
+    {
+      "shot_id": "SH06",
+      "word": "as",
+      "start_s": 13.639,
+      "end_s": 13.7547,
+      "start_f": 327,
+      "end_f": 330
+    },
+    {
+      "shot_id": "SH06",
+      "word": "a",
+      "start_s": 13.7663,
+      "end_s": 13.8358,
+      "start_f": 330,
+      "end_f": 332
+    },
+    {
+      "shot_id": "SH06",
+      "word": "dehydration",
+      "start_s": 13.8473,
+      "end_s": 14.507,
+      "start_f": 332,
+      "end_f": 348
+    },
+    {
+      "shot_id": "SH06",
+      "word": "test",
+      "start_s": 14.5186,
+      "end_s": 14.8543,
+      "start_f": 348,
+      "end_f": 357
+    },
+    {
+      "shot_id": "SH07",
+      "word": "Officials'",
+      "start_s": 15.535,
+      "end_s": 16.0241,
+      "start_f": 373,
+      "end_f": 385
+    },
+    {
+      "shot_id": "SH07",
+      "word": "cars",
+      "start_s": 15.9231,
+      "end_s": 16.2275,
+      "start_f": 382,
+      "end_f": 389
+    },
+    {
+      "shot_id": "SH07",
+      "word": "whip",
+      "start_s": 16.2383,
+      "end_s": 16.3687,
+      "start_f": 390,
+      "end_f": 393
+    },
+    {
+      "shot_id": "SH07",
+      "word": "up",
+      "start_s": 16.3797,
+      "end_s": 16.4449,
+      "start_f": 393,
+      "end_f": 395
+    },
+    {
+      "shot_id": "SH07",
+      "word": "choking",
+      "start_s": 16.4558,
+      "end_s": 16.8036,
+      "start_f": 395,
+      "end_f": 403
+    },
+    {
+      "shot_id": "SH07",
+      "word": "limestone",
+      "start_s": 16.8144,
+      "end_s": 17.2492,
+      "start_f": 404,
+      "end_f": 414
+    },
+    {
+      "shot_id": "SH07",
+      "word": "dust",
+      "start_s": 17.2601,
+      "end_s": 17.6297,
+      "start_f": 414,
+      "end_f": 423
+    },
+    {
+      "shot_id": "SH08",
+      "word": "William",
+      "start_s": 18.035,
+      "end_s": 18.2941,
+      "start_f": 433,
+      "end_f": 439
+    },
+    {
+      "shot_id": "SH08",
+      "word": "Garcia",
+      "start_s": 18.2182,
+      "end_s": 18.5605,
+      "start_f": 437,
+      "end_f": 445
+    },
+    {
+      "shot_id": "SH08",
+      "word": "chokes",
+      "start_s": 18.5698,
+      "end_s": 18.9306,
+      "start_f": 446,
+      "end_f": 454
+    },
+    {
+      "shot_id": "SH08",
+      "word": "collapses",
+      "start_s": 18.9676,
+      "end_s": 19.4579,
+      "start_f": 455,
+      "end_f": 467
+    },
+    {
+      "shot_id": "SH08",
+      "word": "nearly",
+      "start_s": 19.5967,
+      "end_s": 19.8002,
+      "start_f": 470,
+      "end_f": 475
+    },
+    {
+      "shot_id": "SH08",
+      "word": "dies",
+      "start_s": 19.8095,
+      "end_s": 20.1703,
+      "start_f": 475,
+      "end_f": 484
+    },
+    {
+      "shot_id": "SH09",
+      "word": "Barefoot",
+      "start_s": 20.535,
+      "end_s": 20.9285,
+      "start_f": 493,
+      "end_f": 502
+    },
+    {
+      "shot_id": "SH09",
+      "word": "pioneer",
+      "start_s": 20.8346,
+      "end_s": 21.286,
+      "start_f": 500,
+      "end_f": 511
+    },
+    {
+      "shot_id": "SH09",
+      "word": "Len",
+      "start_s": 21.2975,
+      "end_s": 21.4827,
+      "start_f": 511,
+      "end_f": 516
+    },
+    {
+      "shot_id": "SH09",
+      "word": "Taunyane",
+      "start_s": 21.4943,
+      "end_s": 21.911,
+      "start_f": 516,
+      "end_f": 526
+    },
+    {
+      "shot_id": "SH09",
+      "word": "sprints",
+      "start_s": 21.9225,
+      "end_s": 22.2119,
+      "start_f": 526,
+      "end_f": 533
+    },
+    {
+      "shot_id": "SH09",
+      "word": "ahead",
+      "start_s": 22.2235,
+      "end_s": 22.5244,
+      "start_f": 533,
+      "end_f": 541
+    },
+    {
+      "shot_id": "SH10",
+      "word": "chased",
+      "start_s": 22.8267,
+      "end_s": 23.1122,
+      "start_f": 548,
+      "end_f": 555
+    },
+    {
+      "shot_id": "SH10",
+      "word": "a",
+      "start_s": 23.0349,
+      "end_s": 23.0949,
+      "start_f": 553,
+      "end_f": 554
+    },
+    {
+      "shot_id": "SH10",
+      "word": "mile",
+      "start_s": 23.073,
+      "end_s": 23.3014,
+      "start_f": 554,
+      "end_f": 559
+    },
+    {
+      "shot_id": "SH10",
+      "word": "by",
+      "start_s": 23.3109,
+      "end_s": 23.4156,
+      "start_f": 559,
+      "end_f": 562
+    },
+    {
+      "shot_id": "SH10",
+      "word": "wild",
+      "start_s": 23.4251,
+      "end_s": 23.7392,
+      "start_f": 562,
+      "end_f": 570
+    },
+    {
+      "shot_id": "SH10",
+      "word": "dogs",
+      "start_s": 23.7488,
+      "end_s": 24.1009,
+      "start_f": 570,
+      "end_f": 578
+    },
+    {
+      "shot_id": "SH10",
+      "word": "still",
+      "start_s": 24.3103,
+      "end_s": 24.4721,
+      "start_f": 583,
+      "end_f": 587
+    },
+    {
+      "shot_id": "SH10",
+      "word": "takes",
+      "start_s": 24.4816,
+      "end_s": 24.6815,
+      "start_f": 588,
+      "end_f": 592
+    },
+    {
+      "shot_id": "SH10",
+      "word": "ninth",
+      "start_s": 24.691,
+      "end_s": 24.9766,
+      "start_f": 593,
+      "end_f": 599
+    },
+    {
+      "shot_id": "SH11",
+      "word": "Cuban",
+      "start_s": 25.3267,
+      "end_s": 25.6396,
+      "start_f": 608,
+      "end_f": 615
+    },
+    {
+      "shot_id": "SH11",
+      "word": "postman",
+      "start_s": 25.555,
+      "end_s": 25.9326,
+      "start_f": 613,
+      "end_f": 622
+    },
+    {
+      "shot_id": "SH11",
+      "word": "Carvajal",
+      "start_s": 25.9434,
+      "end_s": 26.4289,
+      "start_f": 623,
+      "end_f": 634
+    },
+    {
+      "shot_id": "SH11",
+      "word": "hitchhikes",
+      "start_s": 26.4397,
+      "end_s": 26.8389,
+      "start_f": 635,
+      "end_f": 644
+    },
+    {
+      "shot_id": "SH11",
+      "word": "in",
+      "start_s": 26.8497,
+      "end_s": 26.936,
+      "start_f": 644,
+      "end_f": 646
+    },
+    {
+      "shot_id": "SH11",
+      "word": "broke",
+      "start_s": 26.9468,
+      "end_s": 27.2597,
+      "start_f": 647,
+      "end_f": 654
+    },
+    {
+      "shot_id": "SH12",
+      "word": "hacks",
+      "start_s": 27.535,
+      "end_s": 27.8393,
+      "start_f": 661,
+      "end_f": 668
+    },
+    {
+      "shot_id": "SH12",
+      "word": "his",
+      "start_s": 27.7459,
+      "end_s": 27.8437,
+      "start_f": 666,
+      "end_f": 668
+    },
+    {
+      "shot_id": "SH12",
+      "word": "street",
+      "start_s": 27.8546,
+      "end_s": 28.1155,
+      "start_f": 669,
+      "end_f": 675
+    },
+    {
+      "shot_id": "SH12",
+      "word": "pants",
+      "start_s": 28.1264,
+      "end_s": 28.409,
+      "start_f": 675,
+      "end_f": 682
+    },
+    {
+      "shot_id": "SH12",
+      "word": "into",
+      "start_s": 28.4198,
+      "end_s": 28.5502,
+      "start_f": 682,
+      "end_f": 685
+    },
+    {
+      "shot_id": "SH12",
+      "word": "shorts",
+      "start_s": 28.5611,
+      "end_s": 29.0068,
+      "start_f": 685,
+      "end_f": 696
+    },
+    {
+      "shot_id": "SH13",
+      "word": "snatches",
+      "start_s": 29.535,
+      "end_s": 30.0558,
+      "start_f": 709,
+      "end_f": 721
+    },
+    {
+      "shot_id": "SH13",
+      "word": "peaches",
+      "start_s": 29.9557,
+      "end_s": 30.2797,
+      "start_f": 719,
+      "end_f": 727
+    },
+    {
+      "shot_id": "SH13",
+      "word": "from",
+      "start_s": 30.2913,
+      "end_s": 30.407,
+      "start_f": 727,
+      "end_f": 730
+    },
+    {
+      "shot_id": "SH13",
+      "word": "a",
+      "start_s": 30.4186,
+      "end_s": 30.4786,
+      "start_f": 730,
+      "end_f": 731
+    },
+    {
+      "shot_id": "SH13",
+      "word": "car",
+      "start_s": 30.4765,
+      "end_s": 30.8932,
+      "start_f": 731,
+      "end_f": 741
+    },
+    {
+      "shot_id": "SH14",
+      "word": "eats",
+      "start_s": 31.535,
+      "end_s": 31.778,
+      "start_f": 757,
+      "end_f": 763
+    },
+    {
+      "shot_id": "SH14",
+      "word": "bad",
+      "start_s": 31.6777,
+      "end_s": 31.9093,
+      "start_f": 760,
+      "end_f": 766
+    },
+    {
+      "shot_id": "SH14",
+      "word": "apples",
+      "start_s": 31.9208,
+      "end_s": 32.3953,
+      "start_f": 766,
+      "end_f": 777
+    },
+    {
+      "shot_id": "SH14",
+      "word": "cramps",
+      "start_s": 32.488,
+      "end_s": 32.812,
+      "start_f": 780,
+      "end_f": 787
+    },
+    {
+      "shot_id": "SH14",
+      "word": "up",
+      "start_s": 32.8236,
+      "end_s": 32.974,
+      "start_f": 788,
+      "end_f": 791
+    },
+    {
+      "shot_id": "SH14",
+      "word": "takes",
+      "start_s": 33.2055,
+      "end_s": 33.3907,
+      "start_f": 797,
+      "end_f": 801
+    },
+    {
+      "shot_id": "SH14",
+      "word": "a",
+      "start_s": 33.4023,
+      "end_s": 33.4623,
+      "start_f": 802,
+      "end_f": 803
+    },
+    {
+      "shot_id": "SH14",
+      "word": "nap",
+      "start_s": 33.4486,
+      "end_s": 33.7379,
+      "start_f": 803,
+      "end_f": 810
+    },
+    {
+      "shot_id": "SH15",
+      "word": "and",
+      "start_s": 34.535,
+      "end_s": 34.7086,
+      "start_f": 829,
+      "end_f": 833
+    },
+    {
+      "shot_id": "SH15",
+      "word": "still",
+      "start_s": 34.6105,
+      "end_s": 34.7957,
+      "start_f": 831,
+      "end_f": 835
+    },
+    {
+      "shot_id": "SH15",
+      "word": "finishes",
+      "start_s": 34.8073,
+      "end_s": 35.2124,
+      "start_f": 835,
+      "end_f": 845
+    },
+    {
+      "shot_id": "SH15",
+      "word": "fourth",
+      "start_s": 35.224,
+      "end_s": 35.6291,
+      "start_f": 845,
+      "end_f": 855
+    },
+    {
+      "shot_id": "SH16",
+      "word": "Meanwhile",
+      "start_s": 36.535,
+      "end_s": 37.122,
+      "start_f": 877,
+      "end_f": 891
+    },
+    {
+      "shot_id": "SH16",
+      "word": "Fred",
+      "start_s": 37.1561,
+      "end_s": 37.3626,
+      "start_f": 892,
+      "end_f": 897
+    },
+    {
+      "shot_id": "SH16",
+      "word": "Lorz",
+      "start_s": 37.3735,
+      "end_s": 37.58,
+      "start_f": 897,
+      "end_f": 902
+    },
+    {
+      "shot_id": "SH16",
+      "word": "quits",
+      "start_s": 37.5909,
+      "end_s": 37.8191,
+      "start_f": 902,
+      "end_f": 908
+    },
+    {
+      "shot_id": "SH16",
+      "word": "at",
+      "start_s": 37.83,
+      "end_s": 37.89,
+      "start_f": 908,
+      "end_f": 909
+    },
+    {
+      "shot_id": "SH16",
+      "word": "mile",
+      "start_s": 37.8952,
+      "end_s": 38.1452,
+      "start_f": 909,
+      "end_f": 915
+    },
+    {
+      "shot_id": "SH16",
+      "word": "nine",
+      "start_s": 38.1561,
+      "end_s": 38.4495,
+      "start_f": 916,
+      "end_f": 923
+    },
+    {
+      "shot_id": "SH17",
+      "word": "rides",
+      "start_s": 38.8267,
+      "end_s": 39.131,
+      "start_f": 932,
+      "end_f": 939
+    },
+    {
+      "shot_id": "SH17",
+      "word": "miles",
+      "start_s": 39.0353,
+      "end_s": 39.2962,
+      "start_f": 937,
+      "end_f": 943
+    },
+    {
+      "shot_id": "SH17",
+      "word": "by",
+      "start_s": 39.307,
+      "end_s": 39.4592,
+      "start_f": 943,
+      "end_f": 947
+    },
+    {
+      "shot_id": "SH17",
+      "word": "car",
+      "start_s": 39.4701,
+      "end_s": 39.8505,
+      "start_f": 947,
+      "end_f": 956
+    },
+    {
+      "shot_id": "SH17",
+      "word": "waving",
+      "start_s": 40.1005,
+      "end_s": 40.3179,
+      "start_f": 962,
+      "end_f": 968
+    },
+    {
+      "shot_id": "SH17",
+      "word": "at",
+      "start_s": 40.3288,
+      "end_s": 40.394,
+      "start_f": 968,
+      "end_f": 969
+    },
+    {
+      "shot_id": "SH17",
+      "word": "fans",
+      "start_s": 40.4049,
+      "end_s": 40.8722,
+      "start_f": 970,
+      "end_f": 981
+    },
+    {
+      "shot_id": "SH18",
+      "word": "Car",
+      "start_s": 41.3267,
+      "end_s": 41.5549,
+      "start_f": 992,
+      "end_f": 997
+    },
+    {
+      "shot_id": "SH18",
+      "word": "dies",
+      "start_s": 41.4585,
+      "end_s": 41.8063,
+      "start_f": 995,
+      "end_f": 1003
+    },
+    {
+      "shot_id": "SH18",
+      "word": "he",
+      "start_s": 41.9259,
+      "end_s": 42.002,
+      "start_f": 1006,
+      "end_f": 1008
+    },
+    {
+      "shot_id": "SH18",
+      "word": "jogs",
+      "start_s": 42.0128,
+      "end_s": 42.4259,
+      "start_f": 1008,
+      "end_f": 1018
+    },
+    {
+      "shot_id": "SH18",
+      "word": "in",
+      "start_s": 42.4367,
+      "end_s": 42.5128,
+      "start_f": 1018,
+      "end_f": 1020
+    },
+    {
+      "shot_id": "SH18",
+      "word": "first",
+      "start_s": 42.5237,
+      "end_s": 42.828,
+      "start_f": 1021,
+      "end_f": 1028
+    },
+    {
+      "shot_id": "SH18",
+      "word": "for",
+      "start_s": 42.839,
+      "end_s": 42.9477,
+      "start_f": 1028,
+      "end_f": 1031
+    },
+    {
+      "shot_id": "SH18",
+      "word": "gold",
+      "start_s": 42.9585,
+      "end_s": 43.3281,
+      "start_f": 1031,
+      "end_f": 1040
+    },
+    {
+      "shot_id": "SH19",
+      "word": "till",
+      "start_s": 43.8267,
+      "end_s": 43.9725,
+      "start_f": 1052,
+      "end_f": 1055
+    },
+    {
+      "shot_id": "SH19",
+      "word": "someone",
+      "start_s": 43.9038,
+      "end_s": 44.1318,
+      "start_f": 1054,
+      "end_f": 1059
+    },
+    {
+      "shot_id": "SH19",
+      "word": "yells",
+      "start_s": 44.1409,
+      "end_s": 44.2959,
+      "start_f": 1059,
+      "end_f": 1063
+    },
+    {
+      "shot_id": "SH19",
+      "word": "cheat",
+      "start_s": 44.305,
+      "end_s": 44.542,
+      "start_f": 1063,
+      "end_f": 1069
+    },
+    {
+      "shot_id": "SH19",
+      "word": "Just",
+      "start_s": 44.7985,
+      "end_s": 44.9991,
+      "start_f": 1075,
+      "end_f": 1080
+    },
+    {
+      "shot_id": "SH19",
+      "word": "a",
+      "start_s": 45.0082,
+      "end_s": 45.0682,
+      "start_f": 1080,
+      "end_f": 1082
+    },
+    {
+      "shot_id": "SH19",
+      "word": "joke",
+      "start_s": 45.0447,
+      "end_s": 45.3638,
+      "start_f": 1081,
+      "end_f": 1089
+    },
+    {
+      "shot_id": "SH19",
+      "word": "Busted",
+      "start_s": 45.6282,
+      "end_s": 45.9747,
+      "start_f": 1095,
+      "end_f": 1103
+    },
+    {
+      "shot_id": "SH20",
+      "word": "Now",
+      "start_s": 46.3267,
+      "end_s": 46.6093,
+      "start_f": 1112,
+      "end_f": 1119
+    },
+    {
+      "shot_id": "SH20",
+      "word": "real",
+      "start_s": 46.5143,
+      "end_s": 46.6882,
+      "start_f": 1116,
+      "end_f": 1121
+    },
+    {
+      "shot_id": "SH20",
+      "word": "leader",
+      "start_s": 46.6991,
+      "end_s": 46.8947,
+      "start_f": 1121,
+      "end_f": 1125
+    },
+    {
+      "shot_id": "SH20",
+      "word": "Thomas",
+      "start_s": 46.9056,
+      "end_s": 47.21,
+      "start_f": 1126,
+      "end_f": 1133
+    },
+    {
+      "shot_id": "SH20",
+      "word": "Hicks",
+      "start_s": 47.2208,
+      "end_s": 47.4165,
+      "start_f": 1133,
+      "end_f": 1138
+    },
+    {
+      "shot_id": "SH20",
+      "word": "barely",
+      "start_s": 47.4274,
+      "end_s": 47.6774,
+      "start_f": 1138,
+      "end_f": 1144
+    },
+    {
+      "shot_id": "SH20",
+      "word": "stands",
+      "start_s": 47.6882,
+      "end_s": 48.1665,
+      "start_f": 1145,
+      "end_f": 1156
+    },
+    {
+      "shot_id": "SH21",
+      "word": "No",
+      "start_s": 48.8267,
+      "end_s": 48.9918,
+      "start_f": 1172,
+      "end_f": 1176
+    },
+    {
+      "shot_id": "SH21",
+      "word": "water",
+      "start_s": 48.9223,
+      "end_s": 49.17,
+      "start_f": 1174,
+      "end_f": 1180
+    },
+    {
+      "shot_id": "SH21",
+      "word": "Trainers",
+      "start_s": 49.4021,
+      "end_s": 49.7241,
+      "start_f": 1186,
+      "end_f": 1193
+    },
+    {
+      "shot_id": "SH21",
+      "word": "feed",
+      "start_s": 49.7324,
+      "end_s": 49.8232,
+      "start_f": 1194,
+      "end_f": 1196
+    },
+    {
+      "shot_id": "SH21",
+      "word": "him",
+      "start_s": 49.8314,
+      "end_s": 49.9057,
+      "start_f": 1196,
+      "end_f": 1198
+    },
+    {
+      "shot_id": "SH21",
+      "word": "strychnine",
+      "start_s": 49.914,
+      "end_s": 50.2772,
+      "start_f": 1198,
+      "end_f": 1207
+    },
+    {
+      "shot_id": "SH21",
+      "word": "raw",
+      "start_s": 50.4753,
+      "end_s": 50.6487,
+      "start_f": 1211,
+      "end_f": 1216
+    },
+    {
+      "shot_id": "SH21",
+      "word": "eggs",
+      "start_s": 50.6652,
+      "end_s": 50.9954,
+      "start_f": 1216,
+      "end_f": 1224
+    },
+    {
+      "shot_id": "SH21",
+      "word": "and",
+      "start_s": 51.1193,
+      "end_s": 51.2101,
+      "start_f": 1227,
+      "end_f": 1229
+    },
+    {
+      "shot_id": "SH21",
+      "word": "brandy",
+      "start_s": 51.2183,
+      "end_s": 51.5155,
+      "start_f": 1229,
+      "end_f": 1236
+    },
+    {
+      "shot_id": "SH22",
+      "word": "Ghost-gray",
+      "start_s": 51.8267,
+      "end_s": 52.2723,
+      "start_f": 1244,
+      "end_f": 1255
+    },
+    {
+      "shot_id": "SH22",
+      "word": "and",
+      "start_s": 52.1835,
+      "end_s": 52.2813,
+      "start_f": 1252,
+      "end_f": 1255
+    },
+    {
+      "shot_id": "SH22",
+      "word": "dazed",
+      "start_s": 52.2922,
+      "end_s": 52.6617,
+      "start_f": 1255,
+      "end_f": 1264
+    },
+    {
+      "shot_id": "SH22",
+      "word": "he",
+      "start_s": 52.8465,
+      "end_s": 52.9226,
+      "start_f": 1268,
+      "end_f": 1270
+    },
+    {
+      "shot_id": "SH22",
+      "word": "begs",
+      "start_s": 52.9335,
+      "end_s": 53.1292,
+      "start_f": 1270,
+      "end_f": 1275
+    },
+    {
+      "shot_id": "SH22",
+      "word": "to",
+      "start_s": 53.14,
+      "end_s": 53.2,
+      "start_f": 1275,
+      "end_f": 1277
+    },
+    {
+      "shot_id": "SH22",
+      "word": "stop",
+      "start_s": 53.2052,
+      "end_s": 53.5204,
+      "start_f": 1277,
+      "end_f": 1284
+    },
+    {
+      "shot_id": "SH23",
+      "word": "they",
+      "start_s": 54.035,
+      "end_s": 54.198,
+      "start_f": 1297,
+      "end_f": 1301
+    },
+    {
+      "shot_id": "SH23",
+      "word": "carry",
+      "start_s": 54.1085,
+      "end_s": 54.3912,
+      "start_f": 1299,
+      "end_f": 1305
+    },
+    {
+      "shot_id": "SH23",
+      "word": "him",
+      "start_s": 54.402,
+      "end_s": 54.4998,
+      "start_f": 1306,
+      "end_f": 1308
+    },
+    {
+      "shot_id": "SH23",
+      "word": "across",
+      "start_s": 54.5107,
+      "end_s": 55.0868,
+      "start_f": 1308,
+      "end_f": 1322
+    },
+    {
+      "shot_id": "SH23",
+      "word": "feet",
+      "start_s": 55.1629,
+      "end_s": 55.3368,
+      "start_f": 1324,
+      "end_f": 1328
+    },
+    {
+      "shot_id": "SH23",
+      "word": "shuffling",
+      "start_s": 55.3477,
+      "end_s": 55.7064,
+      "start_f": 1328,
+      "end_f": 1337
+    },
+    {
+      "shot_id": "SH23",
+      "word": "mid-air",
+      "start_s": 55.7172,
+      "end_s": 56.1194,
+      "start_f": 1337,
+      "end_f": 1347
+    },
+    {
+      "shot_id": "SH24",
+      "word": "Only",
+      "start_s": 56.535,
+      "end_s": 56.7721,
+      "start_f": 1357,
+      "end_f": 1363
+    },
+    {
+      "shot_id": "SH24",
+      "word": "14",
+      "start_s": 56.6848,
+      "end_s": 57.1282,
+      "start_f": 1360,
+      "end_f": 1371
+    },
+    {
+      "shot_id": "SH24",
+      "word": "finished",
+      "start_s": 57.1385,
+      "end_s": 57.5096,
+      "start_f": 1371,
+      "end_f": 1380
+    },
+    {
+      "shot_id": "SH24",
+      "word": "Hicks",
+      "start_s": 57.8054,
+      "end_s": 58.0322,
+      "start_f": 1387,
+      "end_f": 1393
+    },
+    {
+      "shot_id": "SH24",
+      "word": "took",
+      "start_s": 58.0425,
+      "end_s": 58.1559,
+      "start_f": 1393,
+      "end_f": 1396
+    },
+    {
+      "shot_id": "SH24",
+      "word": "gold",
+      "start_s": 58.1662,
+      "end_s": 58.4239,
+      "start_f": 1396,
+      "end_f": 1402
+    },
+    {
+      "shot_id": "SH24",
+      "word": "in",
+      "start_s": 58.4343,
+      "end_s": 58.5064,
+      "start_f": 1402,
+      "end_f": 1404
+    },
+    {
+      "shot_id": "SH24",
+      "word": "3:28",
+      "start_s": 58.5167,
+      "end_s": 59.2178,
+      "start_f": 1404,
+      "end_f": 1421
+    },
+    {
+      "shot_id": "SH25",
+      "word": "the",
+      "start_s": 59.535,
+      "end_s": 59.7086,
+      "start_f": 1429,
+      "end_f": 1433
+    },
+    {
+      "shot_id": "SH25",
+      "word": "slowest",
+      "start_s": 59.6175,
+      "end_s": 60.0342,
+      "start_f": 1431,
+      "end_f": 1441
+    },
+    {
+      "shot_id": "SH25",
+      "word": "Olympic",
+      "start_s": 60.0457,
+      "end_s": 60.3814,
+      "start_f": 1441,
+      "end_f": 1449
+    },
+    {
+      "shot_id": "SH25",
+      "word": "marathon",
+      "start_s": 60.393,
+      "end_s": 60.9254,
+      "start_f": 1449,
+      "end_f": 1462
+    },
+    {
+      "shot_id": "SH25",
+      "word": "win",
+      "start_s": 60.937,
+      "end_s": 61.0643,
+      "start_f": 1462,
+      "end_f": 1466
+    },
+    {
+      "shot_id": "SH25",
+      "word": "ever",
+      "start_s": 61.0758,
+      "end_s": 61.3767,
+      "start_f": 1466,
+      "end_f": 1473
+    },
+    {
+      "shot_id": "SH26",
+      "word": "So",
+      "start_s": 62.035,
+      "end_s": 62.2655,
+      "start_f": 1489,
+      "end_f": 1494
+    },
+    {
+      "shot_id": "SH26",
+      "word": "wild",
+      "start_s": 62.1789,
+      "end_s": 62.5561,
+      "start_f": 1492,
+      "end_f": 1501
+    },
+    {
+      "shot_id": "SH26",
+      "word": "it",
+      "start_s": 62.6714,
+      "end_s": 62.7343,
+      "start_f": 1504,
+      "end_f": 1506
+    },
+    {
+      "shot_id": "SH26",
+      "word": "forced",
+      "start_s": 62.7448,
+      "end_s": 63.0382,
+      "start_f": 1506,
+      "end_f": 1513
+    },
+    {
+      "shot_id": "SH26",
+      "word": "today's",
+      "start_s": 63.0486,
+      "end_s": 63.3106,
+      "start_f": 1513,
+      "end_f": 1519
+    },
+    {
+      "shot_id": "SH26",
+      "word": "marathon",
+      "start_s": 63.3211,
+      "end_s": 63.7612,
+      "start_f": 1520,
+      "end_f": 1530
+    },
+    {
+      "shot_id": "SH26",
+      "word": "safety",
+      "start_s": 63.7717,
+      "end_s": 64.107,
+      "start_f": 1531,
+      "end_f": 1539
+    },
+    {
+      "shot_id": "SH26",
+      "word": "rules",
+      "start_s": 64.1175,
+      "end_s": 64.4738,
+      "start_f": 1539,
+      "end_f": 1547
+    }
+  ]
+}
